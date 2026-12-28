@@ -1,0 +1,22 @@
+[package]
+name = "ovp-media"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+aes = "0.8"
+axum.workspace = true
+base64 = "0.22"
+cbc = { version = "0.1", features = ["alloc"] }
+encoding_rs = "0.8"
+futures-util = "0.3"
+ovp-model.workspace = true
+ovp-net.workspace = true
+reqwest.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+tokio-util.workspace = true
+url.workspace = true
+uuid.workspace = true

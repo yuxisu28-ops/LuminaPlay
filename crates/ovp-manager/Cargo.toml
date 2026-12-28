@@ -1,0 +1,22 @@
+[package]
+name = "ovp-manager"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+ovp-media.workspace = true
+ovp-model.workspace = true
+ovp-net.workspace = true
+ovp-runtime.workspace = true
+ovp-store.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2 = "0.10"
+tokio.workspace = true
+tokio-util.workspace = true
+url.workspace = true
+uuid.workspace = true
+
+[dev-dependencies]
+axum.workspace = true

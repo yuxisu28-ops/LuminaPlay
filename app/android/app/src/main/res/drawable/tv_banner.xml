@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:width="320dp" android:height="180dp">
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="135"
+                android:startColor="#FF111317"
+                android:endColor="#FF1C2330" />
+        </shape>
+    </item>
+    <item
+        android:width="320dp"
+        android:height="4dp"
+        android:gravity="bottom">
+        <shape android:shape="rectangle">
+            <solid android:color="#FF38BDF8" />
+        </shape>
+    </item>
+    <item
+        android:width="84dp"
+        android:height="84dp"
+        android:gravity="center"
+        android:drawable="@mipmap/ic_launcher" />
+</layer-list>

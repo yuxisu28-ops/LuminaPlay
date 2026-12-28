@@ -1,0 +1,12 @@
+{
+  "name": "OVP Synthetic Example Plugins",
+  "plugins": [
+    {
+      "id": "ovp.example.vod",
+      "name": "示例点播源 (Synthetic)",
+      "version": "1.0.0",
+      "file": "demo-vod.js",
+      "description": "用于验证首页、分类、搜索、选集、评论与追更的虚构点播插件"
+    }
+  ]
+}

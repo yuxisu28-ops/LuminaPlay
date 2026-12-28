@@ -1,0 +1,27 @@
+# Rust
+/target/
+**/*.rs.bk
+Cargo.lock
+
+# Flutter / Dart
+app/.dart_tool/
+app/.fvm/
+app/.flutter-plugins
+app/.flutter-plugins-dependencies
+app/build/
+app/coverage/
+app/android/app/src/main/jniLibs/
+app/ios/OvpFfi/OvpFfi.xcframework/
+app/ios/Pods/
+app/macos/OvpFfi/libovp_ffi.dylib
+app/macos/Pods/
+app/windows/ovp_ffi/
+app/ohos/entry/libs/
+app/ohos/.hvigor/
+app/ohos/hvigor/.hvigor/
+
+# OS / IDE
+.DS_Store
+.idea/
+.vscode/
+*.iml

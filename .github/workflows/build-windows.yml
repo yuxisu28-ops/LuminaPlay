@@ -1,0 +1,69 @@
+name: Build Windows x64
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+      - master
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+
+      - name: Cache Rust build artifacts
+        uses: Swatinem/rust-cache@v2
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.4'
+          channel: 'stable'
+          cache: true
+
+      - name: Build Rust ovp_ffi.dll
+        shell: pwsh
+        run: ./scripts/build-windows-rust.ps1
+
+      - name: Run Rust workspace tests
+        shell: pwsh
+        run: cargo test --workspace
+
+      - name: Fetch Flutter dependencies
+        working-directory: app
+        shell: pwsh
+        run: flutter pub get
+
+      - name: Build Flutter Windows Release
+        working-directory: app
+        shell: pwsh
+        run: flutter build windows --release
+
+      - name: Verify bundle and create portable zip
+        shell: pwsh
+        run: |
+          $ReleaseDir = "app/build/windows/x64/runner/Release"
+          if (-not (Test-Path "$ReleaseDir/LuminaPlay.exe")) {
+            throw "Missing LuminaPlay.exe in $ReleaseDir"
+          }
+          if (-not (Test-Path "$ReleaseDir/ovp_ffi.dll")) {
+            throw "Missing ovp_ffi.dll in $ReleaseDir"
+          }
+          Compress-Archive -Path "$ReleaseDir/*" -DestinationPath "LuminaPlay-windows-x64.zip" -Force
+          Get-Item "LuminaPlay-windows-x64.zip" | Select-Object Name, Length
+
+      - name: Upload Windows x64 artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: LuminaPlay-windows-x64
+          path: LuminaPlay-windows-x64.zip
+          retention-days: 14

@@ -1,0 +1,36 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/ovp-model",
+    "crates/ovp-runtime",
+    "crates/ovp-net",
+    "crates/ovp-store",
+    "crates/ovp-media",
+    "crates/ovp-manager",
+    "crates/ovp-cli",
+    "crates/ovp-ffi",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+
+[workspace.dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "sync", "time", "net", "io-util", "fs"] }
+tokio-util = { version = "0.7", features = ["rt"] }
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "http2", "system-proxy", "socks", "gzip", "brotli", "json", "charset", "stream"] }
+axum = "0.7"
+rquickjs = { version = "0.12", features = ["loader", "array-buffer"] }
+url = "2"
+uuid = { version = "1", features = ["v4"] }
+
+ovp-model = { path = "crates/ovp-model" }
+ovp-runtime = { path = "crates/ovp-runtime" }
+ovp-net = { path = "crates/ovp-net" }
+ovp-store = { path = "crates/ovp-store" }
+ovp-media = { path = "crates/ovp-media" }
+ovp-manager = { path = "crates/ovp-manager" }
