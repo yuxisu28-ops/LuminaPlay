@@ -234,6 +234,11 @@ jobs:
           channel: 'stable'
           cache: true
 
+      - name: Install clang and libclang for bindgen
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends clang libclang-dev
+
       - name: Build Android Rust libraries (all ABIs)
         run: |
           ANDROID_HOME="${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}" \

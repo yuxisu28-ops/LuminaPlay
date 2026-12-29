@@ -88,13 +88,31 @@ SYSROOT="${TOOLCHAIN}/sysroot"
 STRIP_BIN="${TOOLCHAIN}/bin/llvm-strip"
 
 if [[ -z "${LIBCLANG_PATH:-}" ]]; then
-  for lib_dir in "${TOOLCHAIN}/lib" "${TOOLCHAIN}/lib64" "/Library/Developer/CommandLineTools/usr/lib"; do
-    if [[ -f "${lib_dir}/libclang.dylib" || -f "${lib_dir}/libclang.so" ]]; then
+  for lib_dir in \
+    "${TOOLCHAIN}/lib" \
+    "${TOOLCHAIN}/lib64" \
+    /usr/lib/llvm-*/lib \
+    /usr/lib/x86_64-linux-gnu \
+    /usr/lib/aarch64-linux-gnu \
+    "/Library/Developer/CommandLineTools/usr/lib"; do
+    [[ -d "${lib_dir}" ]] || continue
+    if ls "${lib_dir}"/libclang.dylib "${lib_dir}"/libclang.so "${lib_dir}"/libclang.so.* "${lib_dir}"/libclang-*.so* >/dev/null 2>&1; then
       export LIBCLANG_PATH="${lib_dir}"
       break
     fi
   done
 fi
+
+CLANG_BUILTIN_INC=""
+for inc_dir in "${TOOLCHAIN}"/lib/clang/*/include "${TOOLCHAIN}"/lib64/clang/*/include; do
+  if [[ -d "${inc_dir}" ]]; then
+    CLANG_BUILTIN_INC="${inc_dir}"
+  fi
+done
+
+echo "==> ANDROID_NDK_HOME=${ANDROID_NDK_HOME}"
+echo "==> LIBCLANG_PATH=${LIBCLANG_PATH:-<unset>}"
+echo "==> CLANG_BUILTIN_INC=${CLANG_BUILTIN_INC:-<unset>}"
 
 export PATH="$HOME/.cargo/bin:$PATH"
 CARGO_BIN="${CARGO_BIN:-$(command -v cargo || echo "$HOME/.cargo/bin/cargo")}"
@@ -138,10 +156,14 @@ for target in ${ANDROID_TARGETS}; do
   fi
 
   echo "==> Building ovp-ffi for ${target} (${BUILD_PROFILE}, API ${ANDROID_API})..."
+  BINDGEN_ARGS="--target=${BINDGEN_TRIPLE} --sysroot=${SYSROOT}"
+  if [[ -n "${CLANG_BUILTIN_INC}" ]]; then
+    BINDGEN_ARGS="${BINDGEN_ARGS} -isystem ${CLANG_BUILTIN_INC}"
+  fi
   export "CC_${target//-/_}=${CC_BIN}"
   export "AR_${target//-/_}=${AR_BIN}"
   export "CARGO_TARGET_${ENV_KEY}_LINKER=${CC_BIN}"
-  export "BINDGEN_EXTRA_CLANG_ARGS_${target//-/_}=--target=${BINDGEN_TRIPLE} --sysroot=${SYSROOT}"
+  export "BINDGEN_EXTRA_CLANG_ARGS_${target//-/_}=${BINDGEN_ARGS}"
 
   "${CARGO_BIN}" build --manifest-path "${ROOT_DIR}/Cargo.toml" -p ovp-ffi --target "${target}" ${CARGO_FLAGS[@]+"${CARGO_FLAGS[@]}"}
 
