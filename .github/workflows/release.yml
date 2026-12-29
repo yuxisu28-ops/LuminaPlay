@@ -313,6 +313,7 @@ jobs:
             | **Android / TV (arm32)** | `LuminaPlay-${{ steps.ver.outputs.version }}-android-armeabi-v7a.apk` | 兼容较老的 32 位安卓设备/旧电视 |
             | **Android (x86_64)** | `LuminaPlay-${{ steps.ver.outputs.version }}-android-x86_64.apk` | x86_64 模拟器或设备 |
             | **iOS (15+)** | `LuminaPlay-${{ steps.ver.outputs.version }}-ios-unsigned.ipa` | 未签名生产包，需使用 TrollStore（巨魔）或 AltStore / SideStore 自签安装 |
+            | **HarmonyOS NEXT (arm64)** | `LuminaPlay-${{ steps.ver.outputs.version }}-ohos-arm64-unsigned.hap` | 未签名包，需通过 DevEco Studio 自签后安装到鸿蒙 5 / NEXT 设备 |
 
             > 校验文件完整性可对照 `SHA256SUMS.txt`。
             >
