@@ -88,31 +88,46 @@ SYSROOT="${TOOLCHAIN}/sysroot"
 STRIP_BIN="${TOOLCHAIN}/bin/llvm-strip"
 
 if [[ -z "${LIBCLANG_PATH:-}" ]]; then
-  for lib_dir in \
-    "${TOOLCHAIN}/lib" \
-    "${TOOLCHAIN}/lib64" \
-    /usr/lib/llvm-*/lib \
-    /usr/lib/x86_64-linux-gnu \
-    /usr/lib/aarch64-linux-gnu \
-    "/Library/Developer/CommandLineTools/usr/lib"; do
-    [[ -d "${lib_dir}" ]] || continue
-    if ls "${lib_dir}"/libclang.dylib "${lib_dir}"/libclang.so "${lib_dir}"/libclang.so.* "${lib_dir}"/libclang-*.so* >/dev/null 2>&1; then
-      export LIBCLANG_PATH="${lib_dir}"
-      break
+  LIBCLANG_CANDIDATES=()
+  if command -v llvm-config >/dev/null 2>&1; then
+    LLVM_LIBDIR="$(llvm-config --libdir 2>/dev/null || true)"
+    if [[ -n "${LLVM_LIBDIR}" ]]; then
+      LIBCLANG_CANDIDATES+=("${LLVM_LIBDIR}")
     fi
+  fi
+  while IFS= read -r llvm_dir; do
+    [[ -n "${llvm_dir}" ]] && LIBCLANG_CANDIDATES+=("${llvm_dir}")
+  done < <(ls -d /usr/lib/llvm-*/lib 2>/dev/null | sort -V -r || true)
+  LIBCLANG_CANDIDATES+=(
+    /usr/lib/x86_64-linux-gnu
+    /usr/lib/aarch64-linux-gnu
+    "/Library/Developer/CommandLineTools/usr/lib"
+  )
+  if command -v xcode-select >/dev/null 2>&1; then
+    XCODE_DIR="$(xcode-select -p 2>/dev/null || true)"
+    if [[ -n "${XCODE_DIR}" ]]; then
+      LIBCLANG_CANDIDATES+=("${XCODE_DIR}/Toolchains/XcodeDefault.xctoolchain/usr/lib")
+    fi
+  fi
+
+  for lib_dir in "${LIBCLANG_CANDIDATES[@]}"; do
+    [[ -d "${lib_dir}" ]] || continue
+    for lib_file in \
+      "${lib_dir}"/libclang.dylib \
+      "${lib_dir}"/libclang.so \
+      "${lib_dir}"/libclang.so.* \
+      "${lib_dir}"/libclang-*.so*; do
+      if [[ -e "${lib_file}" ]]; then
+        export LIBCLANG_PATH="${lib_dir}"
+        break 2
+      fi
+    done
   done
 fi
 
-CLANG_BUILTIN_INC=""
-for inc_dir in "${TOOLCHAIN}"/lib/clang/*/include "${TOOLCHAIN}"/lib64/clang/*/include; do
-  if [[ -d "${inc_dir}" ]]; then
-    CLANG_BUILTIN_INC="${inc_dir}"
-  fi
-done
-
 echo "==> ANDROID_NDK_HOME=${ANDROID_NDK_HOME}"
+echo "==> HOST_CLANG=$(command -v clang || echo '<unset>')"
 echo "==> LIBCLANG_PATH=${LIBCLANG_PATH:-<unset>}"
-echo "==> CLANG_BUILTIN_INC=${CLANG_BUILTIN_INC:-<unset>}"
 
 export PATH="$HOME/.cargo/bin:$PATH"
 CARGO_BIN="${CARGO_BIN:-$(command -v cargo || echo "$HOME/.cargo/bin/cargo")}"
@@ -126,19 +141,19 @@ for target in ${ANDROID_TARGETS}; do
     x86_64-linux-android)
       ABI_DIR="x86_64"
       CLANG_PREFIX="x86_64-linux-android${ANDROID_API}"
-      BINDGEN_TRIPLE="x86_64-linux-android"
+      BINDGEN_TRIPLE="${CLANG_PREFIX}"
       ENV_KEY="X86_64_LINUX_ANDROID"
       ;;
     aarch64-linux-android)
       ABI_DIR="arm64-v8a"
       CLANG_PREFIX="aarch64-linux-android${ANDROID_API}"
-      BINDGEN_TRIPLE="aarch64-linux-android"
+      BINDGEN_TRIPLE="${CLANG_PREFIX}"
       ENV_KEY="AARCH64_LINUX_ANDROID"
       ;;
     armv7-linux-androideabi)
       ABI_DIR="armeabi-v7a"
       CLANG_PREFIX="armv7a-linux-androideabi${ANDROID_API}"
-      BINDGEN_TRIPLE="armv7a-linux-androideabi${ANDROID_API}"
+      BINDGEN_TRIPLE="${CLANG_PREFIX}"
       ENV_KEY="ARMV7_LINUX_ANDROIDEABI"
       ;;
     *)
@@ -157,9 +172,6 @@ for target in ${ANDROID_TARGETS}; do
 
   echo "==> Building ovp-ffi for ${target} (${BUILD_PROFILE}, API ${ANDROID_API})..."
   BINDGEN_ARGS="--target=${BINDGEN_TRIPLE} --sysroot=${SYSROOT}"
-  if [[ -n "${CLANG_BUILTIN_INC}" ]]; then
-    BINDGEN_ARGS="${BINDGEN_ARGS} -isystem ${CLANG_BUILTIN_INC}"
-  fi
   export "CC_${target//-/_}=${CC_BIN}"
   export "AR_${target//-/_}=${AR_BIN}"
   export "CARGO_TARGET_${ENV_KEY}_LINKER=${CC_BIN}"
