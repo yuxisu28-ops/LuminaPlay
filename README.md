@@ -1,7 +1,7 @@
 # LuminaPlay
 
 ![Windows CI](https://github.com/yuxisu28-ops/LuminaPlay/actions/workflows/build-windows.yml/badge.svg)
-![License](https://img.shields.io/badge/License-MIT-green)
+![License](https://img.shields.io/badge/License-PolyForm%20Noncommercial%201.0.0-orange)
 ![Platforms](https://img.shields.io/badge/%E5%B9%B3%E5%8F%B0-Windows%20%7C%20macOS%20%7C%20Android%20%7C%20Android%20TV%20%7C%20iOS%20%7C%20OHOS-0067c0)
 
 **基于 Flutter 与自研 Rust 内核的跨平台插件化通用媒体播放器实践项目。**
@@ -20,6 +20,12 @@
 
 **应用本身不内置任何内容源，不分发第三方插件，也不提供官方源列表。** 首次使用需自行导入插件，无需注册账号；若特定来源要求登录，由对应插件在隔离窗口内提供登录入口。
 
+## 灵感来源与致谢
+
+- **独立实现**：LuminaPlay 是基于 Flutter 与自研 Rust 内核从零独立编写（Clean-Room）的跨平台客户端，**不包含其他项目的源码**。
+- **致谢与兼容**：本项目的插件化架构思路与部分交互体验受到开源项目 [Minireel/HGhub](https://github.com/Minireel/HGhub) 的启发，并兼容同类单文件 JS 插件接口生态，在此向原作者及社区贡献者致谢。
+- **独立关系**：本项目独立维护，与 HGhub 原项目及各类社区编译版无官方隶属或背书关系；使用本客户端遇到的问题请直接在本仓库反馈，**请勿向原项目提交 Issue**。
+
 ## 维护范围与社区反馈
 
 维护者主要关注 **跨平台 UI/UX、本地播放引擎集成、个人片库与隐私控制（观看历史 / 继续观看 / 内容范围联动）以及 OVP v1 插件宿主运行时**，不主动跟进任何第三方插件或外部上游接口的持续可用性，也不承诺外部接口及相关内容功能持续可用。
@@ -27,6 +33,12 @@
 **任何主题的 PR 与 Issues 均可提交。** 维护者会根据时间与精力低频阅读、酌情响应，并逐项决定是否处理或合并。提交不代表一定获得回复或被采纳；接受某次社区贡献，也不代表维护者承担对特定第三方插件或外部站点的持续适配承诺。
 
 本说明用于交代维护者的工作范围与支持边界，不构成对其他开发者的维护要求，也不代表维护者为第三方修改版、插件或独立分发副本提供持续担保。
+
+## 非商业立场
+
+本项目采用 [PolyForm Noncommercial 1.0.0](LICENSE) 许可证，**禁止任何商业用途**，包括销售、广告变现、卡密、VIP、付费解锁，以及作为收费产品或服务的一部分使用；具体授权范围以许可证全文为准。
+
+维护者**不提供商业授权，不接受任何广告、推广、商务合作或其他合作洽谈**，也未授权任何个人或组织以维护者或本项目名义收费、招揽业务。社区技术贡献与问题反馈不属于商务合作。
 
 ## 项目说明与责任边界
 
@@ -103,4 +115,4 @@ flutter build windows --release
 
 ## 许可证
 
-当前版本适用 [MIT License](LICENSE)。本页说明不替代许可证全文，也不另行增加用户或开发者行为规范。
+本项目采用 [PolyForm Noncommercial 1.0.0](LICENSE) 许可证。本页说明不替代许可证全文，也不另行增加用户或开发者行为规范。
