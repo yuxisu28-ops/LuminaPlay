@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../state/app_state.dart';
@@ -733,6 +735,45 @@ class _SettingsPageState extends State<SettingsPage> {
                 if (v != null) s.updatePrefs(historyScopeMode: v);
               },
             ),
+            if (Platform.isWindows ||
+                Platform.isMacOS ||
+                Platform.isLinux) ...[
+              const SizedBox(height: 10),
+              DropdownButtonFormField<DesktopDecodeMode>(
+                key: ValueKey('desktopDecodeMode-${s.desktopDecodeMode.name}'),
+                isExpanded: true,
+                initialValue: s.desktopDecodeMode,
+                decoration: const InputDecoration(
+                  labelText: '桌面视频解码（重进播放生效）',
+                ),
+                items: const [
+                  DropdownMenuItem(
+                    value: DesktopDecodeMode.auto,
+                    child: Text(
+                      '自动硬解（推荐，兼容防闪烁）',
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  DropdownMenuItem(
+                    value: DesktopDecodeMode.software,
+                    child: Text(
+                      '软解 + GPU 渲染（最稳防花屏/闪烁）',
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  DropdownMenuItem(
+                    value: DesktopDecodeMode.hardware,
+                    child: Text(
+                      '原生硬解（auto）',
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ],
+                onChanged: (v) {
+                  if (v != null) s.updatePrefs(desktopDecodeMode: v);
+                },
+              ),
+            ],
             const SizedBox(height: 12),
             SizedBox(
               width: double.infinity,

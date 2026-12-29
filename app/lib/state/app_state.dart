@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../bridge/ovp_ffi_bridge.dart';
 import '../platform/ovp_platform_adapter.dart';
+import '../player/platform_player_adapters.dart';
 
 enum AppTab { home, search, category, profile }
 
@@ -19,6 +20,8 @@ enum TvModePref { auto, on, off }
 enum ContentScope { standard, full }
 
 enum HistoryScopeMode { followScope, standardOnly, all }
+
+enum DesktopDecodeMode { auto, software, hardware }
 
 enum HomeMode { all, single, custom }
 
@@ -122,6 +125,7 @@ class OvpAppState extends ChangeNotifier {
   bool recordWatchHistory = true;
   bool showContinueWatching = true;
   HistoryScopeMode historyScopeMode = HistoryScopeMode.followScope;
+  DesktopDecodeMode desktopDecodeMode = DesktopDecodeMode.auto;
   Set<String> _knownMaturePluginIds = {};
   List<String> homeSourceIds = [];
   List<String> searchHistory = [];
@@ -334,6 +338,11 @@ class OvpAppState extends ChangeNotifier {
         (e) => e.name == prefs.getString('ovp.historyScopeMode'),
         orElse: () => HistoryScopeMode.followScope,
       );
+      desktopDecodeMode = DesktopDecodeMode.values.firstWhere(
+        (e) => e.name == prefs.getString('ovp.desktopDecodeMode'),
+        orElse: () => DesktopDecodeMode.auto,
+      );
+      MediaKitVideoPlayerAdapter.preferredHwdecMode = desktopDecodeMode.name;
       _knownMaturePluginIds =
           (prefs.getStringList('ovp.knownMaturePluginIds') ?? const [])
               .toSet();
@@ -439,6 +448,7 @@ class OvpAppState extends ChangeNotifier {
       await prefs.setBool('ovp.recordWatchHistory', recordWatchHistory);
       await prefs.setBool('ovp.showContinueWatching', showContinueWatching);
       await prefs.setString('ovp.historyScopeMode', historyScopeMode.name);
+      await prefs.setString('ovp.desktopDecodeMode', desktopDecodeMode.name);
       await prefs.setStringList(
         'ovp.knownMaturePluginIds',
         _knownMaturePluginIds.toList(),
@@ -476,6 +486,7 @@ class OvpAppState extends ChangeNotifier {
     bool? recordWatchHistory,
     bool? showContinueWatching,
     HistoryScopeMode? historyScopeMode,
+    DesktopDecodeMode? desktopDecodeMode,
     List<String>? homeSourceIds,
   }) {
     final libraryAffected =
@@ -509,6 +520,10 @@ class OvpAppState extends ChangeNotifier {
       this.showContinueWatching = showContinueWatching;
     }
     if (historyScopeMode != null) this.historyScopeMode = historyScopeMode;
+    if (desktopDecodeMode != null) {
+      this.desktopDecodeMode = desktopDecodeMode;
+      MediaKitVideoPlayerAdapter.preferredHwdecMode = desktopDecodeMode.name;
+    }
     if (homeSourceIds != null) this.homeSourceIds = homeSourceIds;
     _syncThemeNotifier();
     _bumpShell();

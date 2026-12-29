@@ -2442,6 +2442,60 @@ void main() {
       ),
       isFalse,
     );
+    expect(
+      MediaKitVideoPlayerAdapter.resolveDesktopHwdec(
+        os: 'windows',
+        mode: 'auto',
+      ),
+      'auto-copy',
+    );
+    expect(
+      MediaKitVideoPlayerAdapter.resolveDesktopHwdec(
+        os: 'windows',
+        mode: 'software',
+      ),
+      'no',
+    );
+    expect(
+      MediaKitVideoPlayerAdapter.resolveDesktopHwdec(
+        os: 'windows',
+        mode: 'hardware',
+      ),
+      'auto',
+    );
+    expect(
+      MediaKitVideoPlayerAdapter.resolveDesktopHwdec(
+        os: 'macos',
+        mode: 'auto',
+      ),
+      'auto-safe',
+    );
+    expect(
+      MediaKitVideoPlayerAdapter.resolveDesktopHwdec(
+        os: 'android',
+        mode: 'auto',
+      ),
+      isNull,
+    );
+  });
+
+  test('OvpAppState persists desktopDecodeMode and syncs adapter preference', () async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    SharedPreferences.setMockInitialValues({});
+    addTearDown(() => MediaKitVideoPlayerAdapter.preferredHwdecMode = 'auto');
+
+    final state = OvpAppState(bridge: _FakeBridge(), skipHostBootstrap: true);
+    state.updatePrefs(desktopDecodeMode: DesktopDecodeMode.software);
+    expect(MediaKitVideoPlayerAdapter.preferredHwdecMode, 'software');
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+
+    MediaKitVideoPlayerAdapter.preferredHwdecMode = 'auto';
+    final reloaded = OvpAppState(bridge: _FakeBridge(), skipHostBootstrap: true);
+    await reloaded.bootstrap();
+    expect(reloaded.desktopDecodeMode, DesktopDecodeMode.software);
+    expect(MediaKitVideoPlayerAdapter.preferredHwdecMode, 'software');
+    state.dispose();
+    reloaded.dispose();
   });
 
   testWidgets('ImmersiveHomePage reloads queue and switches playback when homeSourceIds changes', (tester) async {
@@ -2865,16 +2919,24 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    await tester.ensureVisible(find.text('继续观看'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('继续观看'));
     await tester.pumpAndSettle();
     expect(state.showContinueWatching, isFalse);
     expect(state.recordWatchHistory, isTrue);
 
+    await tester.ensureVisible(find.text('观看历史'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('观看历史'));
     await tester.pumpAndSettle();
     expect(state.recordWatchHistory, isFalse);
     expect(state.effectiveShowContinueWatching, isFalse);
 
+    await tester.ensureVisible(
+      find.byKey(const ValueKey('historyScopeMode-followScope')),
+    );
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('historyScopeMode-followScope')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('仅标准内容（绝不记录 mature）').last);

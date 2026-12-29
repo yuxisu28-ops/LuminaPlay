@@ -46,6 +46,27 @@ class MediaKitVideoPlayerAdapter implements VideoPlayerAdapter {
   Duration _lastEmittedBuffer = Duration.zero;
   bool _disposed = false;
 
+  /// Preferred desktop libmpv decoding strategy (`'auto' | 'software' | 'hardware'`).
+  static String preferredHwdecMode = 'auto';
+
+  /// Resolves the safest `hwdec` value for desktop `libmpv` video output.
+  ///
+  /// On Windows/Linux, `media_kit_video` renders via a double-buffered mutex-locked
+  /// ANGLE/EGL surface (`enableHardwareAcceleration: true`). Using `auto-copy`
+  /// avoids zero-copy `AVHWDeviceContext` / surface-interop flicker while keeping
+  /// hardware acceleration when supported; `software` (`hwdec=no`) decodes on CPU
+  /// and still presents cleanly on the GPU surface without using `MPV_RENDER_API_TYPE_SW`.
+  static String? resolveDesktopHwdec({
+    required String os,
+    String mode = 'auto',
+  }) {
+    if (os != 'windows' && os != 'macos' && os != 'linux') return null;
+    if (mode == 'software') return 'no';
+    if (mode == 'hardware') return 'auto';
+    if (os == 'windows' || os == 'linux') return 'auto-copy';
+    return 'auto-safe';
+  }
+
   Future<void> _initPlayerAndController() async {
     final platform = _player.platform;
     if (platform is NativePlayer) {
@@ -54,8 +75,9 @@ class MediaKitVideoPlayerAdapter implements VideoPlayerAdapter {
         await platform.setProperty('network-timeout', '20');
         await platform.setProperty('hls-bitrate', 'max');
         if (Platform.isMacOS || Platform.isWindows || Platform.isLinux) {
-          await platform.setProperty('hwdec', 'auto-safe');
-          await platform.setProperty('framedrop', 'vo');
+          if (Platform.isMacOS) {
+            await platform.setProperty('framedrop', 'vo');
+          }
           await platform.setProperty('vd-lavc-threads', '0');
           await platform.setProperty('cache', 'yes');
           await platform.setProperty('demuxer-max-bytes', '33554432');
@@ -68,7 +90,10 @@ class MediaKitVideoPlayerAdapter implements VideoPlayerAdapter {
 
     var config = VideoControllerConfiguration(
       enableHardwareAcceleration: true,
-      hwdec: Platform.isMacOS ? 'auto-safe' : null,
+      hwdec: resolveDesktopHwdec(
+        os: Platform.operatingSystem,
+        mode: preferredHwdecMode,
+      ),
     );
     if (Platform.isAndroid) {
       bool isEmulator = false;
@@ -373,7 +398,12 @@ class MediaKitVideoPlayerAdapter implements VideoPlayerAdapter {
     if (ctrl == null) {
       return const ColoredBox(color: Colors.black);
     }
-    return Video(controller: ctrl, fit: fit, controls: NoVideoControls);
+    return Video(
+      controller: ctrl,
+      fit: fit,
+      filterQuality: FilterQuality.low,
+      controls: NoVideoControls,
+    );
   }
 
   @override

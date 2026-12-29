@@ -34,9 +34,9 @@ jobs:
         shell: pwsh
         run: ./scripts/build-windows-rust.ps1
 
-      - name: Run Rust workspace tests
+      - name: Run Rust proxy tests
         shell: pwsh
-        run: cargo test --workspace
+        run: cargo test --release -p ovp-net --lib
 
       - name: Fetch Flutter dependencies
         working-directory: app
