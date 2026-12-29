@@ -3,7 +3,7 @@ import 'dart:io';
 
 import 'package:dpad/dpad.dart';
 import 'package:flutter/services.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import 'package:media_kit/media_kit.dart';
 
 import 'bridge/ovp_ffi_bridge.dart';
@@ -13,7 +13,7 @@ import 'theme/ovp_theme.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
-  if (Platform.isAndroid || Platform.isIOS) {
+  if (Platform.isAndroid || Platform.isIOS || Platform.operatingSystem == 'ohos') {
     unawaited(SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge));
   }
   if (Platform.operatingSystem != 'ohos') {

@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import 'package:qr/qr.dart';
 
 /// Pure Dart/Flutter QR code renderer (works on Android TV, desktop, and OHOS).

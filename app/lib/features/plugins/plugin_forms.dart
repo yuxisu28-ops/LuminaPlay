@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 
 /// Dynamic multi-step form renderer driving both `auth` login flows and `ui`
 /// custom plugin actions across all 8 OVP field types.

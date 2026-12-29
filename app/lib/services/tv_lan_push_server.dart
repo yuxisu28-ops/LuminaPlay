@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 
 import '../theme/ovp_theme.dart';
 import '../widgets/qr_code_view.dart';
@@ -253,7 +253,7 @@ class TvLanPushServer extends ChangeNotifier {
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1" />
-<title>OVP TV 手机遥控推送</title>
+<title>LuminaPlay TV 手机遥控推送</title>
 <style>
   :root { color-scheme: dark; }
   body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif; background: #0f1218; color: #f3f4f6; padding: 18px; }
@@ -272,7 +272,7 @@ class TvLanPushServer extends ChangeNotifier {
 </head>
 <body>
 <div class="wrap">
-  <h1>OVP TV 手机助手</h1>
+  <h1>LuminaPlay TV 手机助手</h1>
   <p class="sub">在同一 Wi-Fi 下向电视快速推送插件地址或远程搜片</p>
   <div class="card">
     <label>配对码</label>

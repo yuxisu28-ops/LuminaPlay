@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/services.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../../platform/ovp_platform_adapter.dart';
@@ -882,7 +882,6 @@ class _PluginsPageState extends State<PluginsPage>
         .where((p) => p.status == 'failed' || p.errorMessage != null)
         .toList();
     final disabledPlugins = allPlugins.where((p) => !p.enabled).toList();
-    final hiddenCount = allPlugins.length - visible.length;
     return Scaffold(
       appBar: AppBar(title: const Text('插件中心（手机扫码导入）')),
       body: LuminousAuraBackdrop(
@@ -1063,12 +1062,9 @@ class _PluginsPageState extends State<PluginsPage>
                         onSelect: _cleaning
                             ? null
                             : () {
-                                final extra = hiddenCount > 0
-                                    ? '（含当前范围隐藏的 $hiddenCount 个插件）'
-                                    : '';
                                 _confirmAndRemovePlugins(
                                   '清空全部插件',
-                                  '将移除全部 ${allPlugins.length} 个已安装插件$extra，不会删除本地收藏与观看记录。',
+                                  '将移除全部 ${allPlugins.length} 个已安装插件，不会删除本地收藏与观看记录。',
                                   allPlugins.map((p) => p.id).toList(),
                                 );
                               },
@@ -1202,7 +1198,6 @@ class _PluginsPageState extends State<PluginsPage>
         .where((p) => p.status == 'failed' || p.errorMessage != null)
         .toList();
     final disabledPlugins = allPlugins.where((p) => !p.enabled).toList();
-    final hiddenCount = allPlugins.length - visiblePlugins.length;
     final selectedCount = _selectedPluginIds.length;
 
     final sources = visiblePlugins.where((p) => p.kind == 'source').toList();
@@ -1240,12 +1235,9 @@ class _PluginsPageState extends State<PluginsPage>
                 case 'kv':
                   _confirmAndClearKv(allPlugins.map((p) => p.id).toList());
                 case 'all':
-                  final extra = hiddenCount > 0
-                      ? '（含当前范围隐藏的 $hiddenCount 个插件）'
-                      : '';
                   _confirmAndRemovePlugins(
                     '清空全部插件',
-                    '将移除全部 ${allPlugins.length} 个已安装插件$extra，不会删除本地收藏与观看记录。',
+                    '将移除全部 ${allPlugins.length} 个已安装插件，不会删除本地收藏与观看记录。',
                     allPlugins.map((p) => p.id).toList(),
                   );
               }
@@ -1424,12 +1416,9 @@ class _PluginsPageState extends State<PluginsPage>
                                 onPressed: _cleaning || allPlugins.isEmpty
                                     ? null
                                     : () {
-                                        final extra = hiddenCount > 0
-                                            ? '（含当前范围隐藏的 $hiddenCount 个插件）'
-                                            : '';
                                         _confirmAndRemovePlugins(
                                           '清空全部插件',
-                                          '将移除全部 ${allPlugins.length} 个已安装插件$extra，不会删除本地收藏与观看记录。',
+                                          '将移除全部 ${allPlugins.length} 个已安装插件，不会删除本地收藏与观看记录。',
                                           allPlugins.map((p) => p.id).toList(),
                                         );
                                       },

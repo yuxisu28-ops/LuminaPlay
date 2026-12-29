@@ -1,8 +1,0 @@
-{
-  "requestPermissions": [
-    {
-      "name": "ohos.permission.INTERNET",
-      "reason": "Connect to plugin upstream endpoints and local 127.0.0.1 media proxy"
-    }
-  ]
-}

@@ -5,7 +5,7 @@ import 'dart:io';
 import 'package:dpad/dpad.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import 'package:ovp_app/bridge/ovp_ffi_bridge.dart';
 import 'package:ovp_app/features/browse/browse_pages.dart';
 import 'package:ovp_app/features/browse/search_page.dart';
@@ -1279,7 +1279,7 @@ void main() {
     await tester.pumpWidget(OvpApp(state: state));
     await tester.pumpAndSettle();
 
-    expect(find.text('OVP TV'), findsOneWidget);
+    expect(find.text('LuminaPlay TV'), findsOneWidget);
     expect(find.text('插件中心'), findsOneWidget);
     expect(find.text('设置'), findsOneWidget);
     expect(state.currentTab, AppTab.home);
@@ -1424,19 +1424,19 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('标准（隐藏 mature 插件）'), findsOneWidget);
+    expect(find.text('标准'), findsOneWidget);
     expect(find.byIcon(Icons.lock_outline), findsNothing);
 
     await tester.tap(find.text('内容范围'));
     await tester.pumpAndSettle();
     expect(state.effectiveContentScope, ContentScope.full);
     expect(state.visiblePlugins.length, 2);
-    expect(find.text('完整（显示全部插件）'), findsOneWidget);
+    expect(find.text('完整'), findsOneWidget);
 
     await tester.tap(find.text('内容范围'));
     await tester.pumpAndSettle();
     expect(state.effectiveContentScope, ContentScope.standard);
-    expect(find.text('标准（隐藏 mature 插件）'), findsOneWidget);
+    expect(find.text('标准'), findsOneWidget);
   });
 
   test('TvLanPushServer serves HTML, validates token, and triggers search callback', () async {
@@ -1487,7 +1487,7 @@ void main() {
     // 1. GET / returns HTML control page.
     final getRes = await sendHttp('GET', '/?token=${server.token}');
     expect(getRes.status, HttpStatus.ok);
-    expect(getRes.body, contains('OVP TV 手机助手'));
+    expect(getRes.body, contains('LuminaPlay TV 手机助手'));
 
     // 2. POST /api/push-search with wrong token returns 403.
     final badRes = await sendHttp(
@@ -2294,7 +2294,7 @@ void main() {
     state.updatePrefs(tvModePref: TvModePref.auto);
     await tester.pumpAndSettle();
 
-    expect(find.text('OVP TV'), findsOneWidget);
+    expect(find.text('LuminaPlay TV'), findsOneWidget);
     expect(state.currentTab, AppTab.home);
 
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
@@ -2939,7 +2939,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('historyScopeMode-followScope')));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('仅标准内容（绝不记录 mature）').last);
+    await tester.tap(find.text('仅标准内容').last);
     await tester.pumpAndSettle();
     expect(state.historyScopeMode, HistoryScopeMode.standardOnly);
 
@@ -3297,6 +3297,123 @@ void main() {
       expect(find.textContaining('422'), findsNothing);
       expect(adapter.openedUrls, ['http://127.0.0.1:18080/fallback-ep1.m3u8']);
       state.dispose();
+    },
+  );
+
+  testWidgets(
+    'OhosAvPlayerAdapter isolates multi-instance events and sizes Texture',
+    (tester) async {
+      const methodChannel = MethodChannel('dev.ovp/avplayer');
+      const eventChannel = EventChannel('dev.ovp/avplayer/events');
+      final messenger =
+          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+
+      final calls = <MethodCall>[];
+      var nextTid = 101;
+      messenger.setMockMethodCallHandler(methodChannel, (call) async {
+        calls.add(call);
+        if (call.method == 'open') return nextTid++;
+        return null;
+      });
+      messenger.setMockStreamHandler(
+        eventChannel,
+        MockStreamHandler.inline(onListen: (_, _) {}),
+      );
+      addTearDown(() {
+        messenger.setMockMethodCallHandler(methodChannel, null);
+        messenger.setMockStreamHandler(eventChannel, null);
+      });
+
+      final a = OhosAvPlayerAdapter();
+      final b = OhosAvPlayerAdapter();
+      expect(a.playerId, isNot(equals(b.playerId)));
+
+      await tester.runAsync(() async {
+        await a.open(url: 'https://example.com/a.m3u8');
+        await b.open(url: 'https://example.com/b.m3u8');
+        expect(a.textureId, 101);
+        expect(b.textureId, 102);
+
+        const codec = StandardMethodCodec();
+        Future<void> sendEvent(Map<String, Object?> payload) async {
+          await messenger.handlePlatformMessage(
+            eventChannel.name,
+            codec.encodeSuccessEnvelope(payload),
+            (_) {},
+          );
+        }
+
+        await Future<void>.delayed(Duration.zero);
+        await sendEvent({
+          'playerId': a.playerId,
+          'playing': true,
+          'buffering': false,
+          'positionMs': 1500,
+          'bufferedAheadMs': 6000,
+          'durationMs': 120000,
+          'rate': 1.25,
+          'volume': 0.8,
+          'muted': false,
+          'videoWidth': 1920,
+          'videoHeight': 1080,
+        });
+        await sendEvent({
+          'playerId': b.playerId,
+          'playing': false,
+          'buffering': true,
+          'positionMs': 500,
+          'bufferedAheadMs': 1000,
+          'durationMs': 60000,
+          'rate': 1.0,
+          'volume': 0.5,
+          'muted': true,
+          'videoWidth': 1080,
+          'videoHeight': 1920,
+        });
+      });
+
+      expect(a.currentSnapshot.playing, isTrue);
+      expect(a.currentSnapshot.bufferedAhead, const Duration(seconds: 6));
+      expect(a.currentSnapshot.position, const Duration(milliseconds: 1500));
+      expect(b.currentSnapshot.playing, isFalse);
+      expect(b.currentSnapshot.bufferedAhead, const Duration(seconds: 1));
+      expect(b.currentSnapshot.muted, isTrue);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: SizedBox(
+            width: 390,
+            height: 844,
+            child: buildAdapterVideoWidget(a, fit: BoxFit.contain),
+          ),
+        ),
+      );
+      final texFinder = find.byType(Texture);
+      expect(texFinder, findsOneWidget);
+      expect(tester.widget<Texture>(texFinder).textureId, 101);
+      final texSize = tester.getSize(find.ancestor(
+        of: texFinder,
+        matching: find.byType(SizedBox),
+      ).first);
+      expect(texSize.width, 1920);
+      expect(texSize.height, 1080);
+
+      // Unmount widget before disposing ValueNotifier inside adapter.
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.runAsync(() async {
+        await a.dispose();
+        await b.dispose();
+      });
+      final openCalls = calls.where((c) => c.method == 'open').toList();
+      expect(openCalls.length, 2);
+      expect(
+        (openCalls[0].arguments as Map)['playerId'],
+        equals(a.playerId),
+      );
+      expect(
+        (openCalls[1].arguments as Map)['playerId'],
+        equals(b.playerId),
+      );
     },
   );
 }

@@ -16,7 +16,8 @@
 | macOS (Universal) | `LuminaPlay-*-macos-universal.dmg` | Intel + Apple Silicon 通用 DMG（内嵌 `libovp_ffi.dylib`） |
 | Android / Android TV | `LuminaPlay-*-android-arm64-v8a.apk` 等 | 分架构 APK（主流设备选 `arm64-v8a`；单包自动适配触屏与遥控器 D-pad TV 导航） |
 | iOS (15+) | `LuminaPlay-*-ios-unsigned.ipa` | 未签名生产包，支持 TrollStore 或自签工具安装 |
-| Linux / HarmonyOS (OHOS) | 适配预留 | 已预留动态库加载、OHOS `AVPlayer` 桥接与 NDK 脚本，待真机验证 |
+| HarmonyOS NEXT (OHOS) | 自签 `.hap`（本地构建） | 已完整适配 `CPF-Flutter` + Rust `aarch64-unknown-linux-ohos` + 原生 `AVPlayer` + `ArkWeb` 隔离登录；通过 DevEco Studio 自动/自签安装（不上架应用市场） |
+| Linux | 适配预留 | 可使用桌面 `media_kit` 构建管线自行编译 |
 
 **应用本身不内置任何内容源，不分发第三方插件，也不提供官方源列表。** 首次使用需自行导入插件，无需注册账号；若特定来源要求登录，由对应插件在隔离窗口内提供登录入口。
 
@@ -60,9 +61,9 @@
 
 | 层 | 技术 |
 | --- | --- |
-| 应用框架 | Flutter 3.50.4（Dart 3.14.4）、Rust |
+| 应用框架 | Flutter 3.50.4 / OHOS 3.41.9+ohos (`CPF-Flutter`)、Rust |
 | 界面与导航 | Material 3、5 套动态主题、`dpad` TV 遥控焦点系统 |
-| 播放引擎 | `media_kit`（`libmpv`，支持桌面 `auto-copy` / `auto-safe` / 软解切换）、OHOS `AVPlayer` 适配层 |
+| 播放引擎 | `media_kit`（`libmpv`，支持桌面 `auto-copy` / `auto-safe` / 软解切换） / OHOS 原生 `AVPlayer`（`TextureRegistry`） |
 | 插件运行时与网络 | QuickJS（`rquickjs`）、`reqwest`、`rustls`、`axum` 本地代理服务 |
 
 ```text
@@ -106,6 +107,14 @@ cd app && fvm flutter build macos --release
 .\scripts\build-windows-rust.ps1
 cd app
 flutter build windows --release
+```
+
+```bash
+# HarmonyOS NEXT（需 DevEco Studio + FVM 管理 CPF-Flutter/flutter_flutter 为 custom_ohos）
+rustup target add aarch64-unknown-linux-ohos
+./scripts/build-ohos-rust.sh --release
+# 在 DevEco Studio 打开 app/ohos，配置「文件 → 项目结构 → Signing Configs → 自动生成签名」后执行：
+cd app && fvm spawn custom_ohos pub get && fvm spawn custom_ohos build hap --release
 ```
 
 相关文档：

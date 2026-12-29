@@ -3,7 +3,7 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import 'package:media_kit/media_kit.dart';
 import 'package:media_kit_video/media_kit_video.dart';
 
@@ -424,28 +424,61 @@ class MediaKitVideoPlayerAdapter implements VideoPlayerAdapter {
 class OhosAvPlayerAdapter implements VideoPlayerAdapter {
   static const _methodChannel = MethodChannel('dev.ovp/avplayer');
   static const _eventChannel = EventChannel('dev.ovp/avplayer/events');
+  static Stream<Object?>? _sharedEventStream;
+  static int _nextPlayerId = 1;
 
+  static Stream<Object?> _eventStream() {
+    return _sharedEventStream ??= _eventChannel.receiveBroadcastStream();
+  }
+
+  final int _playerId = _nextPlayerId++;
   final _stateCtrl = StreamController<PlayerStateSnapshot>.broadcast();
+  final ValueNotifier<({int? textureId, int width, int height})>
+  _surfaceNotifier = ValueNotifier((textureId: null, width: 16, height: 9));
   StreamSubscription<Object?>? _eventSub;
   PlayerStateSnapshot _snapshot = const PlayerStateSnapshot();
-  int? _textureId;
+  bool _disposed = false;
 
-  int? get textureId => _textureId;
+  int? get textureId => _surfaceNotifier.value.textureId;
+
+  int get playerId => _playerId;
 
   Future<void> _ensureEvents() async {
     if (_eventSub != null) return;
-    _eventSub = _eventChannel.receiveBroadcastStream().listen((event) {
-      if (event is Map) {
-        _snapshot = PlayerStateSnapshot(
-          playing: event['playing'] == true,
-          buffering: event['buffering'] == true,
-          position: Duration(milliseconds: (event['positionMs'] as num? ?? 0).toInt()),
-          duration: Duration(milliseconds: (event['durationMs'] as num? ?? 0).toInt()),
-          rate: (event['rate'] as num? ?? 1.0).toDouble(),
-          volume: (event['volume'] as num? ?? 0.7).toDouble(),
-          muted: event['muted'] == true,
-          error: event['error']?.toString(),
-        );
+    _eventSub = _eventStream().listen((event) {
+      if (_disposed || event is! Map) return;
+      final evPlayerId = (event['playerId'] as num?)?.toInt();
+      if (evPlayerId != _playerId) return;
+      final videoWidth = (event['videoWidth'] as num?)?.toInt() ?? 0;
+      final videoHeight = (event['videoHeight'] as num?)?.toInt() ?? 0;
+      if (videoWidth > 0 && videoHeight > 0) {
+        final cur = _surfaceNotifier.value;
+        if (cur.width != videoWidth || cur.height != videoHeight) {
+          _surfaceNotifier.value = (
+            textureId: cur.textureId,
+            width: videoWidth,
+            height: videoHeight,
+          );
+        }
+      }
+      _snapshot = PlayerStateSnapshot(
+        playing: event['playing'] == true,
+        buffering: event['buffering'] == true,
+        position: Duration(
+          milliseconds: (event['positionMs'] as num? ?? 0).toInt(),
+        ),
+        duration: Duration(
+          milliseconds: (event['durationMs'] as num? ?? 0).toInt(),
+        ),
+        bufferedAhead: Duration(
+          milliseconds: (event['bufferedAheadMs'] as num? ?? 0).toInt(),
+        ),
+        rate: (event['rate'] as num? ?? 1.0).toDouble(),
+        volume: (event['volume'] as num? ?? 0.7).toDouble(),
+        muted: event['muted'] == true,
+        error: event['error']?.toString(),
+      );
+      if (!_disposed && !_stateCtrl.isClosed) {
         _stateCtrl.add(_snapshot);
       }
     }, onError: (_) {});
@@ -471,64 +504,115 @@ class OhosAvPlayerAdapter implements VideoPlayerAdapter {
     Duration startPosition = Duration.zero,
     List<SubtitleTrackRef> subtitles = const [],
   }) async {
+    _snapshot = PlayerStateSnapshot(
+      playing: false,
+      buffering: true,
+      position: startPosition,
+      duration: _snapshot.duration,
+      rate: _snapshot.rate,
+      volume: _snapshot.volume,
+      muted: _snapshot.muted,
+    );
+    if (!_disposed && !_stateCtrl.isClosed) {
+      _stateCtrl.add(_snapshot);
+    }
     await _ensureEvents();
     final res = await _methodChannel.invokeMethod<int>('open', {
+      'playerId': _playerId,
       'url': url,
       'startPositionMs': startPosition.inMilliseconds,
       'subtitles': subtitles
           .map((s) => {'url': s.url, 'label': s.label, 'language': s.language})
           .toList(),
     });
-    _textureId = res;
+    if (!_disposed && res != null) {
+      final cur = _surfaceNotifier.value;
+      _surfaceNotifier.value = (
+        textureId: res,
+        width: cur.width,
+        height: cur.height,
+      );
+    }
+    final def = subtitles.where((s) => s.isDefault).firstOrNull;
+    if (!_disposed && def != null) {
+      await selectSubtitle(def.url);
+    }
   }
 
   @override
-  Future<void> play() => _methodChannel.invokeMethod<void>('play');
+  Future<void> play() =>
+      _methodChannel.invokeMethod<void>('play', {'playerId': _playerId});
 
   @override
-  Future<void> pause() => _methodChannel.invokeMethod<void>('pause');
+  Future<void> pause() =>
+      _methodChannel.invokeMethod<void>('pause', {'playerId': _playerId});
 
   @override
   Future<void> seek(Duration position) => _methodChannel.invokeMethod<void>(
     'seek',
-    {'positionMs': position.inMilliseconds},
+    {'playerId': _playerId, 'positionMs': position.inMilliseconds},
   );
 
   @override
-  Future<void> setRate(double rate) =>
-      _methodChannel.invokeMethod<void>('setRate', {'rate': rate});
+  Future<void> setRate(double rate) => _methodChannel.invokeMethod<void>(
+    'setRate',
+    {'playerId': _playerId, 'rate': rate},
+  );
 
   @override
-  Future<void> setVolume(double volume) =>
-      _methodChannel.invokeMethod<void>('setVolume', {'volume': volume});
+  Future<void> setVolume(double volume) => _methodChannel.invokeMethod<void>(
+    'setVolume',
+    {'playerId': _playerId, 'volume': volume.clamp(0.0, 1.0)},
+  );
 
   @override
-  Future<void> setMuted(bool muted) =>
-      _methodChannel.invokeMethod<void>('setMuted', {'muted': muted});
+  Future<void> setMuted(bool muted) => _methodChannel.invokeMethod<void>(
+    'setMuted',
+    {'playerId': _playerId, 'muted': muted},
+  );
 
   @override
-  Future<void> selectSubtitle(String? trackUrl) =>
-      _methodChannel.invokeMethod<void>('selectSubtitle', {'url': trackUrl});
+  Future<void> selectSubtitle(String? trackUrl) => _methodChannel
+      .invokeMethod<void>('selectSubtitle', {
+        'playerId': _playerId,
+        'url': trackUrl,
+      });
 
   Widget buildVideoSurface({BoxFit fit = BoxFit.contain}) {
-    final tid = _textureId;
-    if (tid == null) {
-      return const ColoredBox(color: Colors.black);
-    }
-    return FittedBox(
-      fit: fit,
-      clipBehavior: Clip.hardEdge,
-      child: Texture(textureId: tid),
+    return ValueListenableBuilder<({int? textureId, int width, int height})>(
+      valueListenable: _surfaceNotifier,
+      builder: (context, surface, _) {
+        final tid = surface.textureId;
+        if (tid == null) {
+          return const ColoredBox(color: Colors.black);
+        }
+        return SizedBox.expand(
+          child: FittedBox(
+            fit: fit,
+            clipBehavior: Clip.hardEdge,
+            child: SizedBox(
+              width: surface.width.toDouble(),
+              height: surface.height.toDouble(),
+              child: Texture(textureId: tid),
+            ),
+          ),
+        );
+      },
     );
   }
 
   @override
   Future<void> dispose() async {
+    if (_disposed) return;
+    _disposed = true;
     await _eventSub?.cancel();
     _eventSub = null;
     try {
-      await _methodChannel.invokeMethod<void>('dispose');
+      await _methodChannel.invokeMethod<void>('dispose', {
+        'playerId': _playerId,
+      });
     } catch (_) {}
+    _surfaceNotifier.dispose();
     await _stateCtrl.close();
   }
 }

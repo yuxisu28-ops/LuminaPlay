@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 
 import '../../state/app_state.dart';
 import '../../theme/ovp_theme.dart';
@@ -343,10 +343,10 @@ class _SettingsPageState extends State<SettingsPage> {
                   _tvCycleRow(
                     context: context,
                     title: '内容范围',
-                    subtitle: '默认标准模式，按确认键切换标准 / 完整模式',
+                    subtitle: '按确认键切换',
                     valueText: s.effectiveContentScope == ContentScope.full
-                        ? '完整（显示全部插件）'
-                        : '标准（隐藏 mature 插件）',
+                        ? '完整'
+                        : '标准',
                     onSelect: () => s.updatePrefs(
                       contentScope: s.effectiveContentScope == ContentScope.full
                           ? ContentScope.standard
@@ -663,14 +663,14 @@ class _SettingsPageState extends State<SettingsPage> {
                 DropdownMenuItem(
                   value: ContentScope.standard,
                   child: Text(
-                    '标准（隐藏 mature 插件）',
+                    '标准',
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
                 DropdownMenuItem(
                   value: ContentScope.full,
                   child: Text(
-                    '完整（显示全部插件）',
+                    '完整',
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
@@ -712,21 +712,21 @@ class _SettingsPageState extends State<SettingsPage> {
                 DropdownMenuItem(
                   value: HistoryScopeMode.followScope,
                   child: Text(
-                    '跟随内容范围（标准模式隐藏 mature）',
+                    '跟随内容范围',
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
                 DropdownMenuItem(
                   value: HistoryScopeMode.standardOnly,
                   child: Text(
-                    '仅标准内容（绝不记录 mature）',
+                    '仅标准内容',
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
                 DropdownMenuItem(
                   value: HistoryScopeMode.all,
                   child: Text(
-                    '全部来源（不受内容范围影响）',
+                    '全部来源',
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
@@ -750,21 +750,21 @@ class _SettingsPageState extends State<SettingsPage> {
                   DropdownMenuItem(
                     value: DesktopDecodeMode.auto,
                     child: Text(
-                      '自动硬解（推荐，兼容防闪烁）',
+                      '自动硬解（推荐）',
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
                   DropdownMenuItem(
                     value: DesktopDecodeMode.software,
                     child: Text(
-                      '软解 + GPU 渲染（最稳防花屏/闪烁）',
+                      '软件解码',
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
                   DropdownMenuItem(
                     value: DesktopDecodeMode.hardware,
                     child: Text(
-                      '原生硬解（auto）',
+                      '硬件解码',
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),

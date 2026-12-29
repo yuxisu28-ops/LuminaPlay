@@ -38,22 +38,43 @@ cd app && fvm flutter build apk --release --split-per-abi --target-platform andr
 ./scripts/build-android-rust.sh --abi all --release
 ```
 
-## 3. 鸿蒙社区版 Flutter（OpenHarmony / HarmonyOS）
+## 3. 鸿蒙 HarmonyOS NEXT（CPF-Flutter 自签安装路线）
 
-### 3.1 编译 Rust FFI 动态库
+> 本项目保留完整 QuickJS 动态插件体系，定位为 **DevEco Studio 自签安装 / 个人与开源测试**，不面向华为应用市场正式上架。
+
+### 3.1 环境准备
+- 安装 **DevEco Studio**（内置 OpenHarmony SDK、`ohpm`、`hvigor`、`node`、`hdc`）。
+- 克隆 [CPF-Flutter/flutter_flutter](https://gitcode.com/CPF-Flutter/flutter_flutter) 到 FVM 缓存目录 `~/.fvm/versions/custom_ohos`（或 `~/fvm/versions/custom_ohos`，默认分支 `oh-3.41.9-release` / Dart `3.11.5`）。
+- `shared_preferences` 与 `path_provider`（含 transitive `*_ohos` 子包）已在 `app/pubspec.yaml` 中统一固定至 `https://gitcode.com/CPF-Flutter/flutter_packages.git`。
+
+### 3.2 编译 Rust FFI 动态库
 ```bash
 rustup target add aarch64-unknown-linux-ohos
-OHOS_NDK_HOME=/path/to/ohos-sdk/native ./scripts/build-ohos-rust.sh --release
+# 脚本会自动探测 DevEco Studio 内置 NDK，也可显式指定 OHOS_NDK_HOME
+./scripts/build-ohos-rust.sh --release
 ```
 产出路径：`app/ohos/entry/libs/arm64-v8a/libovp_ffi.so`（与 `OvpFfiBridge.resolveLibraryName('ohos')` 对齐）。
 
-### 3.2 原生通道契约
-Flutter 侧已预留以下两个通道，鸿蒙 ArkTS Entry 实现对应方法即可接入：
+### 3.3 配置签名与打包 `.hap`
+1. 在 DevEco Studio 中打开 `app/ohos`，进入 **文件 → 项目结构 → Project → Signing Configs**，勾选 **自动生成签名**（本地 `app/ohos/.sign/` 已加入 `.gitignore`，切勿提交）。
+2. 执行构建：
+```bash
+cd app
+fvm spawn custom_ohos pub get
+fvm spawn custom_ohos analyze
+fvm spawn custom_ohos build hap --release
+```
+产物：`app/build/ohos/hap/entry-default-signed.hap`（内含 `libflutter.so`、`libapp.so` 与 `libovp_ffi.so`）。
 
-1. **播放器通道（`OhosAvPlayerAdapter`）**
-   - `MethodChannel('dev.ovp/avplayer')`：`open`、`play`、`pause`、`seek`、`setRate`、`setVolume`、`setMuted`、`selectSubtitle`、`dispose`
-   - `EventChannel('dev.ovp/avplayer/events')`：推送 `{ playing, buffering, positionMs, durationMs, rate, volume, muted, error }`
-   - 返回 `textureId` 给 Flutter `Texture` 组件渲染。
+> **多 SDK 切换提示**：每次用上游 FVM `3.50.4` 执行 `flutter pub get` / `flutter test` 后，回到 DevEco Studio 或构建鸿蒙包前请先执行一次 `fvm spawn custom_ohos pub get`，以恢复 `.flutter-plugins-dependencies` 中的 `"ohos"` 节点。
 
-2. **平台能力通道（`OvpPlatformAdapter`）**
-   - `MethodChannel('dev.ovp/platform_adapter')`：`openExternalUrl`（白名单 scheme）、`openIsolatedWebLogin`（HTTPS 隔离 Cookie 登录）、`pickPluginFiles`、`pickPluginDirectory`。
+### 3.4 已实现的 ArkTS 原生插件
+已注册在 `app/ohos/entry/src/main/ets/entryability/EntryAbility.ets`：
+
+1. **原生播放器（`OhosAvPlayerPlugin.ets` ↔ `OhosAvPlayerAdapter`）**
+   - `MethodChannel('dev.ovp/avplayer')`：`open`、`play`、`pause`、`seek`、`setRate`、`setVolume`、`setMuted`、`selectSubtitle`、`dispose`（均带 `playerId` 支持多实例隔离）
+   - `EventChannel('dev.ovp/avplayer/events')`：推送 `{ playerId, playing, buffering, positionMs, bufferedAheadMs, durationMs, rate, volume, muted, videoWidth, videoHeight, error }`
+   - 使用 `TextureRegistry` 返回 `textureId` 给 Flutter `Texture` 组件按真实宽高比渲染。
+
+2. **平台能力与隔离登录（`OvpPlatformAdapterPlugin.ets` / `WebLoginPage.ets` ↔ `OvpPlatformAdapter`）**
+   - `MethodChannel('dev.ovp/platform_adapter')`：`isTvDevice`、`setImmersive`、`setOrientation`、`setSystemBarColor`、`pickPluginFiles`、`pickPluginDirectory`、`openExternalUrl`（白名单 scheme）、`openIsolatedWebLogin`（无痕 `ArkWeb` 隔离 Cookie 登录页）。

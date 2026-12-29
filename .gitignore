@@ -18,6 +18,14 @@ app/macos/OvpFfi/libovp_ffi.dylib
 app/macos/Pods/
 app/windows/ovp_ffi/
 app/ohos/entry/libs/
+app/ohos/oh_modules/
+app/ohos/entry/oh_modules/
+app/ohos/build/
+app/ohos/entry/build/
+app/ohos/entry/.cxx/
+app/ohos/entry/.preview/
+app/ohos/local.properties
+app/ohos/.sign/
 app/ohos/.hvigor/
 app/ohos/hvigor/.hvigor/
 

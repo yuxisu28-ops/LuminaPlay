@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/services.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 
 import '../features/browse/browse_pages.dart';
 import '../features/browse/search_page.dart';
@@ -621,7 +621,7 @@ class _TvSideRail extends StatelessWidget {
                       const SizedBox(width: 10),
                       Expanded(
                         child: Text(
-                          'OVP TV',
+                          'LuminaPlay TV',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
