@@ -120,12 +120,34 @@ class MediaKitVideoPlayerAdapter implements VideoPlayerAdapter {
 
   /// Filters non-fatal mpv warnings (such as missing audio output on iOS
   /// Simulator where upstream `media_kit_libs_ios_video` builds `Mpv.framework`
-  /// with `-Daudiounit=disabled`) so they do not mask active video playback.
+  /// with `-Daudiounit=disabled`, or harmless `hwdec=auto-safe` probe/fallback
+  /// errors like `Failed to allocate AVHWDeviceContext.`) so they do not mask
+  /// active video playback.
   static bool isNonFatalMediaKitError(String err) {
     final lower = err.toLowerCase();
-    return lower.contains('could not open/initialize audio device') ||
+    if (lower.contains('could not open/initialize audio device') ||
         lower.contains('failed to initialize an audio output') ||
-        lower.contains('audio: no audio');
+        lower.contains('audio: no audio') ||
+        lower.contains('avhwdevicecontext') ||
+        lower.contains('falling back to software') ||
+        lower.contains('cannot load libcuda')) {
+      return true;
+    }
+    final isHwdecTopic =
+        lower.contains('hardware decoding') ||
+        lower.contains('hwdec') ||
+        lower.contains('d3d11va') ||
+        lower.contains('dxva2') ||
+        lower.contains('videotoolbox') ||
+        lower.contains('vaapi') ||
+        lower.contains('nvdec');
+    final isProbeFailure =
+        lower.contains('fail') ||
+        lower.contains('unable') ||
+        lower.contains('unsupported') ||
+        lower.contains('cannot') ||
+        lower.contains('could not');
+    return isHwdecTopic && isProbeFailure;
   }
 
   void _bindStreams() {
@@ -180,8 +202,16 @@ class MediaKitVideoPlayerAdapter implements VideoPlayerAdapter {
                 const Duration(milliseconds: 250)) {
           return;
         }
+        final shouldClearError =
+            _snapshot.error != null &&
+            _snapshot.playing &&
+            position > _lastEmittedPosition;
         _lastEmittedPosition = position;
-        _emit(_copy(position: position));
+        _emit(
+          shouldClearError
+              ? _copy(position: position, clearError: true)
+              : _copy(position: position),
+        );
       }),
     );
     _subs.add(

@@ -2418,6 +2418,30 @@ void main() {
       ),
       isFalse,
     );
+    expect(
+      MediaKitVideoPlayerAdapter.isNonFatalMediaKitError(
+        'Failed to allocate AVHWDeviceContext.',
+      ),
+      isTrue,
+    );
+    expect(
+      MediaKitVideoPlayerAdapter.isNonFatalMediaKitError(
+        'Cannot load libcuda.so.1',
+      ),
+      isTrue,
+    );
+    expect(
+      MediaKitVideoPlayerAdapter.isNonFatalMediaKitError(
+        'd3d11va hardware decoding failed, falling back to software',
+      ),
+      isTrue,
+    );
+    expect(
+      MediaKitVideoPlayerAdapter.isNonFatalMediaKitError(
+        'Invalid data found when processing input',
+      ),
+      isFalse,
+    );
   });
 
   testWidgets('ImmersiveHomePage reloads queue and switches playback when homeSourceIds changes', (tester) async {
