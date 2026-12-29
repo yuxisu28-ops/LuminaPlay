@@ -8,14 +8,14 @@
 
 ## 下载与安装
 
-**[→ 前往 GitHub Actions 下载最新 Windows 构建产物](https://github.com/yuxisu28-ops/LuminaPlay/actions)**（后续正式版本将在 [Releases](https://github.com/yuxisu28-ops/LuminaPlay/releases) 发布）。
+**[→ 前往 Releases 下载最新版](https://github.com/yuxisu28-ops/LuminaPlay/releases/latest)**——推送 `vX.Y.Z` 标签时会自动通过 GitHub Actions 构建并发布全平台产物与 `SHA256SUMS.txt` 校验文件（临时调试包也可在 [Actions](https://github.com/yuxisu28-ops/LuminaPlay/actions) 获取）。
 
-| 平台 | 产物 / 方式 | 说明 |
+| 平台 | 产物 | 说明 |
 | --- | --- | --- |
-| Windows (x64) | `LuminaPlay-windows-x64.zip` | Actions 自动打包的便携版，完整解压后运行 `LuminaPlay.exe` |
-| macOS | `LuminaPlay.app` | 从源码构建（内嵌 `libovp_ffi.dylib`，支持 VideoToolbox 硬解与系统代理检测） |
-| Android / Android TV | `app-release.apk` | 从源码构建；单包自动适配触屏与遥控器 D-pad TV 导航（支持扫码推源） |
-| iOS | Xcode / IPA | 从源码构建（`OvpFfi.xcframework`，支持真机与模拟器） |
+| Windows (x64) | `LuminaPlay-*-windows-x64.zip` | 便携版，完整解压后运行 `LuminaPlay.exe` |
+| macOS (Universal) | `LuminaPlay-*-macos-universal.dmg` | Intel + Apple Silicon 通用 DMG（内嵌 `libovp_ffi.dylib`） |
+| Android / Android TV | `LuminaPlay-*-android-arm64-v8a.apk` 等 | 分架构 APK（主流设备选 `arm64-v8a`；单包自动适配触屏与遥控器 D-pad TV 导航） |
+| iOS (15+) | `LuminaPlay-*-ios-unsigned.ipa` | 未签名生产包，支持 TrollStore 或自签工具安装 |
 | Linux / HarmonyOS (OHOS) | 适配预留 | 已预留动态库加载、OHOS `AVPlayer` 桥接与 NDK 脚本，待真机验证 |
 
 **应用本身不内置任何内容源，不分发第三方插件，也不提供官方源列表。** 首次使用需自行导入插件，无需注册账号；若特定来源要求登录，由对应插件在隔离窗口内提供登录入口。

@@ -1,0 +1,314 @@
+name: Release Multi-Platform
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag name (e.g. v1.0.0)'
+        required: true
+        default: 'v1.0.0'
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Resolve version
+        id: ver
+        shell: pwsh
+        run: |
+          $tag = if ("${{ github.event_name }}" -eq "workflow_dispatch") { "${{ inputs.tag }}" } else { "${{ github.ref_name }}" }
+          $ver = $tag -replace '^v', ''
+          "tag=$tag" >> $env:GITHUB_OUTPUT
+          "version=$ver" >> $env:GITHUB_OUTPUT
+
+      - name: Setup Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+
+      - name: Cache Rust build artifacts
+        uses: Swatinem/rust-cache@v2
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.4'
+          channel: 'stable'
+          cache: true
+
+      - name: Build Rust ovp_ffi.dll
+        shell: pwsh
+        run: ./scripts/build-windows-rust.ps1
+
+      - name: Run Rust proxy tests
+        shell: pwsh
+        run: cargo test --release -p ovp-net --lib
+
+      - name: Fetch Flutter dependencies
+        working-directory: app
+        shell: pwsh
+        run: flutter pub get
+
+      - name: Build Flutter Windows Release
+        working-directory: app
+        shell: pwsh
+        run: flutter build windows --release
+
+      - name: Package Windows portable zip
+        shell: pwsh
+        run: |
+          $ReleaseDir = "app/build/windows/x64/runner/Release"
+          if (-not (Test-Path "$ReleaseDir/LuminaPlay.exe")) { throw "Missing LuminaPlay.exe" }
+          if (-not (Test-Path "$ReleaseDir/ovp_ffi.dll")) { throw "Missing ovp_ffi.dll" }
+          $OutZip = "LuminaPlay-${{ steps.ver.outputs.version }}-windows-x64.zip"
+          Compress-Archive -Path "$ReleaseDir/*" -DestinationPath $OutZip -Force
+          Get-Item $OutZip | Select-Object Name, Length
+
+      - name: Upload Windows artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-windows
+          path: LuminaPlay-*-windows-x64.zip
+          retention-days: 7
+
+  build-macos:
+    runs-on: macos-15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Resolve version
+        id: ver
+        run: |
+          TAG="${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}"
+          VER="${TAG#v}"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "version=${VER}" >> "$GITHUB_OUTPUT"
+
+      - name: Setup Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-apple-darwin,aarch64-apple-darwin
+
+      - name: Cache Rust build artifacts
+        uses: Swatinem/rust-cache@v2
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.4'
+          channel: 'stable'
+          cache: true
+
+      - name: Build universal Rust libovp_ffi.dylib
+        run: ./scripts/build-macos-rust.sh --arch universal --release
+
+      - name: Fetch Flutter dependencies
+        working-directory: app
+        run: flutter pub get
+
+      - name: Build Flutter macOS Release
+        working-directory: app
+        run: flutter build macos --release
+
+      - name: Verify bundle and create DMG
+        run: |
+          APP_PATH="app/build/macos/Build/Products/Release/LuminaPlay.app"
+          test -f "${APP_PATH}/Contents/Frameworks/libovp_ffi.dylib"
+          STAGE_DIR="$(mktemp -d)"
+          trap 'rm -rf "${STAGE_DIR}"' EXIT
+          cp -R "${APP_PATH}" "${STAGE_DIR}/LuminaPlay.app"
+          ln -s /Applications "${STAGE_DIR}/Applications"
+          OUT_DMG="LuminaPlay-${{ steps.ver.outputs.version }}-macos-universal.dmg"
+          hdiutil create -volname "LuminaPlay" -srcfolder "${STAGE_DIR}" -ov -format UDZO "${OUT_DMG}"
+          ls -lh "${OUT_DMG}"
+
+      - name: Upload macOS artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-macos
+          path: LuminaPlay-*-macos-universal.dmg
+          retention-days: 7
+
+  build-ios:
+    runs-on: macos-15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Resolve version
+        id: ver
+        run: |
+          TAG="${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}"
+          VER="${TAG#v}"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "version=${VER}" >> "$GITHUB_OUTPUT"
+
+      - name: Setup Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-ios
+
+      - name: Cache Rust build artifacts
+        uses: Swatinem/rust-cache@v2
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.4'
+          channel: 'stable'
+          cache: true
+
+      - name: Build iOS device Rust OvpFfi.xcframework
+        run: ./scripts/build-ios-rust.sh --target device --release
+
+      - name: Fetch Flutter dependencies
+        working-directory: app
+        run: flutter pub get
+
+      - name: Build Flutter iOS Release (unsigned)
+        working-directory: app
+        run: flutter build ios --release --no-codesign
+
+      - name: Package unsigned IPA
+        run: |
+          APP_PATH="app/build/ios/iphoneos/Runner.app"
+          test -d "${APP_PATH}"
+          STAGE_DIR="$(mktemp -d)"
+          trap 'rm -rf "${STAGE_DIR}"' EXIT
+          mkdir -p "${STAGE_DIR}/Payload"
+          cp -R "${APP_PATH}" "${STAGE_DIR}/Payload/Runner.app"
+          OUT_IPA="${PWD}/LuminaPlay-${{ steps.ver.outputs.version }}-ios-unsigned.ipa"
+          (cd "${STAGE_DIR}" && zip -qry "${OUT_IPA}" Payload)
+          ls -lh "${OUT_IPA}"
+
+      - name: Upload iOS artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-ios
+          path: LuminaPlay-*-ios-unsigned.ipa
+          retention-days: 7
+
+  build-android:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Resolve version
+        id: ver
+        run: |
+          TAG="${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}"
+          VER="${TAG#v}"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "version=${VER}" >> "$GITHUB_OUTPUT"
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android,armv7-linux-androideabi,x86_64-linux-android
+
+      - name: Cache Rust build artifacts
+        uses: Swatinem/rust-cache@v2
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.4'
+          channel: 'stable'
+          cache: true
+
+      - name: Build Android Rust libraries (all ABIs)
+        run: |
+          ANDROID_HOME="${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}" \
+          ANDROID_NDK_HOME="${ANDROID_NDK_LATEST_HOME:-}" \
+          ./scripts/build-android-rust.sh --abi all --release
+
+      - name: Fetch Flutter dependencies
+        working-directory: app
+        run: flutter pub get
+
+      - name: Build Flutter Android Release APKs (split per ABI)
+        working-directory: app
+        run: flutter build apk --release --split-per-abi
+
+      - name: Stage renamed APKs
+        run: |
+          VER="${{ steps.ver.outputs.version }}"
+          APK_DIR="app/build/app/outputs/flutter-apk"
+          mkdir -p out-android
+          cp "${APK_DIR}/app-arm64-v8a-release.apk" "out-android/LuminaPlay-${VER}-android-arm64-v8a.apk"
+          cp "${APK_DIR}/app-armeabi-v7a-release.apk" "out-android/LuminaPlay-${VER}-android-armeabi-v7a.apk"
+          cp "${APK_DIR}/app-x86_64-release.apk" "out-android/LuminaPlay-${VER}-android-x86_64.apk"
+          ls -lh out-android/
+
+      - name: Upload Android artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-android
+          path: out-android/*.apk
+          retention-days: 7
+
+  publish-release:
+    needs: [build-windows, build-macos, build-ios, build-android]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Resolve tag and version
+        id: ver
+        run: |
+          TAG="${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}"
+          VER="${TAG#v}"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "version=${VER}" >> "$GITHUB_OUTPUT"
+
+      - name: Download all build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          merge-multiple: true
+
+      - name: Generate SHA256SUMS.txt
+        run: |
+          cd release-assets
+          sha256sum * > SHA256SUMS.txt
+          ls -lh
+          cat SHA256SUMS.txt
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.ver.outputs.tag }}
+          name: LuminaPlay ${{ steps.ver.outputs.tag }}
+          files: release-assets/*
+          generate_release_notes: true
+          body: |
+            ## 下载哪个 / 怎么安装
+
+            | 平台 | 文件 | 说明 |
+            | --- | --- | --- |
+            | **Windows (x64)** | `LuminaPlay-${{ steps.ver.outputs.version }}-windows-x64.zip` | 完整解压后双击 `LuminaPlay.exe` 运行（如缺运行库请安装 VC++ 2015–2022 Redistributable x64） |
+            | **macOS (Universal)** | `LuminaPlay-${{ steps.ver.outputs.version }}-macos-universal.dmg` | Intel + Apple Silicon 通用，拖入「应用程序」打开（未公证首次打开需在隐私与安全性中放行） |
+            | **Android / TV (arm64)** | `LuminaPlay-${{ steps.ver.outputs.version }}-android-arm64-v8a.apk` | 主流手机、平板与较新电视盒子推荐 |
+            | **Android / TV (arm32)** | `LuminaPlay-${{ steps.ver.outputs.version }}-android-armeabi-v7a.apk` | 兼容较老的 32 位安卓设备/旧电视 |
+            | **Android (x86_64)** | `LuminaPlay-${{ steps.ver.outputs.version }}-android-x86_64.apk` | x86_64 模拟器或设备 |
+            | **iOS (15+)** | `LuminaPlay-${{ steps.ver.outputs.version }}-ios-unsigned.ipa` | 未签名生产包，需使用 TrollStore（巨魔）或 AltStore / SideStore 自签安装 |
+
+            > 校验文件完整性可对照 `SHA256SUMS.txt`。
+            >
+            > 本应用不内置内容源，不分发第三方插件，采用 **PolyForm Noncommercial 1.0.0** 许可证，严禁任何商业用途。
