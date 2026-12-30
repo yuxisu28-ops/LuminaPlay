@@ -1065,19 +1065,19 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(OvpColors.of(capturedCtx).accent, OvpColors.obsidianDark.accent);
-    expect(OvpColors.of(capturedCtx).cardRadius, 12);
+    expect(OvpColors.of(capturedCtx).cardRadius, 16);
 
     await tester.tap(find.text('绯红剧场'));
     await tester.pumpAndSettle();
     expect(state.uiStyle, UiStyle.crimson);
     expect(OvpColors.of(capturedCtx).accent, OvpColors.crimsonDark.accent);
-    expect(OvpColors.of(capturedCtx).cardRadius, 8);
+    expect(OvpColors.of(capturedCtx).cardRadius, 14);
 
     await tester.tap(find.text('紫晶霓虹'));
     await tester.pumpAndSettle();
     expect(state.uiStyle, UiStyle.amethyst);
     expect(OvpColors.of(capturedCtx).accent, OvpColors.amethystDark.accent);
-    expect(OvpColors.of(capturedCtx).cardRadius, 16);
+    expect(OvpColors.of(capturedCtx).cardRadius, 18);
 
     state.updatePrefs(themePref: ThemePref.light);
     await tester.pumpAndSettle();
@@ -1255,8 +1255,7 @@ void main() {
 
     expect(find.byType(FeaturedHeroCard), findsOneWidget);
     expect(find.text('播放'), findsOneWidget);
-    expect(find.text('继续观看'), findsOneWidget);
-    expect(find.text('上次看到一半的剧集'), findsOneWidget);
+    expect(find.text('继续观看'), findsNothing);
     expect(tester.takeException(), isNull);
 
     // Toggle 2-col -> 3-col density
@@ -2832,30 +2831,15 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('继续观看'), findsOneWidget);
-      expect(find.text('标准剧集记录'), findsOneWidget);
-      expect(find.text('Mature剧集记录'), findsNothing);
-
-      // Switching to full reveals mature entry
-      state.updatePrefs(contentScope: ContentScope.full);
-      await tester.pumpAndSettle();
-      expect(find.text('Mature剧集记录'), findsOneWidget);
-
-      // standardOnly hides it even in full mode
-      state.updatePrefs(historyScopeMode: HistoryScopeMode.standardOnly);
-      await tester.pumpAndSettle();
-      expect(find.text('Mature剧集记录'), findsNothing);
-      expect(find.text('标准剧集记录'), findsOneWidget);
-
-      // Turning off showContinueWatching hides the Continue Watching strip
-      state.updatePrefs(showContinueWatching: false);
-      await tester.pumpAndSettle();
       expect(find.text('继续观看'), findsNothing);
+      expect(find.text('标准剧集记录'), findsNothing);
+      expect(find.text('Mature剧集记录'), findsNothing);
 
-      // 2. LibraryPage still shows watch history while only continueWatching is off
+      // 2. LibraryPage still filters watch history by content scope and toggles
       state.updatePrefs(
         contentScope: ContentScope.standard,
         historyScopeMode: HistoryScopeMode.followScope,
+        showContinueWatching: false,
       );
       await tester.pumpWidget(
         MaterialApp(
@@ -3414,6 +3398,48 @@ void main() {
         (openCalls[1].arguments as Map)['playerId'],
         equals(b.playerId),
       );
+    },
+  );
+
+  testWidgets(
+    'Lumina Glass tokens cover all styles and LuminaGlassBox toggles BackdropFilter',
+    (tester) async {
+      for (final style in UiStyle.values) {
+        for (final brightness in Brightness.values) {
+          final palette = OvpColors.forStyle(style, brightness);
+          expect(palette.auraPrimary.a, greaterThan(0));
+          expect(palette.auraSecondary.a, greaterThan(0));
+          expect(palette.glassFill.a, greaterThan(0));
+          expect(palette.glassBorder.a, greaterThan(0));
+          expect(palette.cardRadius, greaterThanOrEqualTo(14));
+        }
+      }
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: OvpTheme.dark(UiStyle.obsidian),
+          home: const Scaffold(
+            body: Column(
+              children: [
+                LuminaGlassBox(
+                  useBlur: true,
+                  child: Text('Blurred Glass'),
+                ),
+                LuminaGlassBox(
+                  useBlur: false,
+                  child: Text('Flat Glass'),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Blurred Glass'), findsOneWidget);
+      expect(find.text('Flat Glass'), findsOneWidget);
+      expect(find.byType(BackdropFilter), findsOneWidget);
+      expect(tester.takeException(), isNull);
     },
   );
 }

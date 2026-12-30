@@ -361,155 +361,145 @@ class _LibraryPageState extends State<LibraryPage> {
         child: Column(
           children: [
             // Top Plugin Hub Card + Settings shortcut
+            // Editorial Header: "我的片库" + Settings circle + minimal Plugin Hub tile
             Padding(
-              padding: const EdgeInsets.fromLTRB(14, 12, 14, 10),
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 10),
               child: OvpFocusRegion(
                 memoryKey: 'ovp/library/header',
                 debugLabel: 'library-header',
-                child: IntrinsicHeight(
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Expanded(
-                        child: OvpFocusable(
-                          borderRadius: c.cardRadius,
-                          focusScale: 1.02,
-                          onSelect: widget.onOpenPlugins,
-                          child: DecoratedBox(
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(c.cardRadius),
-                              boxShadow: ovpSoftShadow(context),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            '我的片库',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 26,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: -0.6,
+                              color: c.textPrimary,
                             ),
-                            child: Material(
-                              color: c.surface1,
-                              clipBehavior: Clip.antiAlias,
-                              shape: RoundedRectangleBorder(
-                                borderRadius:
-                                    BorderRadius.circular(c.cardRadius),
-                                side: BorderSide(color: c.border, width: 0.8),
-                              ),
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 14,
-                                  vertical: 12,
-                                ),
-                                child: Row(
-                                  children: [
-                                    Container(
-                                      width: 40,
-                                      height: 40,
-                                      decoration: BoxDecoration(
-                                        color: c.accentTint,
-                                        borderRadius: BorderRadius.circular(11),
-                                      ),
-                                      child: Icon(
-                                        Icons.extension_rounded,
-                                        color: c.accent,
-                                        size: 22,
-                                      ),
-                                    ),
-                                    const SizedBox(width: 12),
-                                    Expanded(
-                                      child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.center,
-                                        children: [
-                                          Text(
-                                            '插件中心（${widget.state.plugins.length}）',
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
-                                            style: TextStyle(
-                                              fontSize: 15,
-                                              fontWeight: FontWeight.w700,
-                                              color: c.textPrimary,
-                                            ),
-                                          ),
-                                          const SizedBox(height: 2),
-                                          Text(
-                                            widget.state.recordWatchHistory
-                                                ? '收藏 ${favList.length} · 历史 ${histEntries.length} · $enabledCount 个源已启用'
-                                                : '收藏 ${favList.length} · 历史已关闭 · $enabledCount 个源已启用',
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
-                                            style: TextStyle(
-                                              fontSize: 11.5,
-                                              color: c.textMuted,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                    Icon(Icons.chevron_right, color: c.textDim),
-                                  ],
+                          ),
+                        ),
+                        OvpFocusable(
+                          borderRadius: 21,
+                          focusScale: 1.05,
+                          semanticLabel: '设置',
+                          onSelect: widget.onOpenSettings,
+                          child: Material(
+                            color: c.surface2,
+                            shape: const CircleBorder(),
+                            child: InkWell(
+                              onTap: widget.onOpenSettings,
+                              customBorder: const CircleBorder(),
+                              child: SizedBox(
+                                width: 42,
+                                height: 42,
+                                child: Icon(
+                                  Icons.settings_outlined,
+                                  color: c.textPrimary,
+                                  size: 20,
                                 ),
                               ),
                             ),
                           ),
                         ),
-                      ),
-                      const SizedBox(width: 10),
-                      OvpFocusable(
-                        borderRadius: c.cardRadius,
-                        focusScale: 1.04,
-                        semanticLabel: '设置',
-                        onSelect: widget.onOpenSettings,
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(c.cardRadius),
-                            boxShadow: ovpSoftShadow(context),
-                          ),
-                          child: Material(
-                            color: c.surface1,
-                            clipBehavior: Clip.antiAlias,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(c.cardRadius),
-                              side: BorderSide(color: c.border, width: 0.8),
-                            ),
-                            child: Container(
-                              constraints: const BoxConstraints(
-                                minWidth: 52,
-                                minHeight: 56,
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    OvpFocusable(
+                      borderRadius: 16,
+                      focusScale: 1.02,
+                      onSelect: widget.onOpenPlugins,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 12,
+                        ),
+                        decoration: BoxDecoration(
+                          color: c.surface1,
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(color: c.border, width: 0.6),
+                        ),
+                        child: Row(
+                          children: [
+                            Container(
+                              width: 38,
+                              height: 38,
+                              decoration: BoxDecoration(
+                                color: c.accentTint,
+                                borderRadius: BorderRadius.circular(11),
                               ),
                               child: Icon(
-                                Icons.settings_outlined,
-                                color: c.textPrimary,
-                                size: 22,
+                                Icons.extension_rounded,
+                                color: c.accent,
+                                size: 20,
                               ),
                             ),
-                          ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Text(
+                                    '插件中心（${widget.state.plugins.length}）',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.w700,
+                                      color: c.textPrimary,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    widget.state.recordWatchHistory
+                                        ? '收藏 ${favList.length} · 历史 ${histEntries.length} · $enabledCount 个源已启用'
+                                        : '收藏 ${favList.length} · 历史已关闭 · $enabledCount 个源已启用',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 11.5,
+                                      color: c.textMuted,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            Icon(Icons.chevron_right, color: c.textDim),
+                          ],
                         ),
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               ),
             ),
-            // Enclosed pill segmented TabBar tray
-            Container(
-              margin: const EdgeInsets.fromLTRB(14, 2, 14, 4),
-              padding: const EdgeInsets.all(3),
-              decoration: BoxDecoration(
-                color: c.surface2,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: c.border, width: 0.7),
-              ),
+            // Clean borderless editorial underline TabBar
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14),
               child: TabBar(
-                dividerColor: Colors.transparent,
-                indicatorSize: TabBarIndicatorSize.tab,
-                indicator: BoxDecoration(
-                  color: c.surface1,
-                  borderRadius: BorderRadius.circular(9),
-                  boxShadow: ovpSoftShadow(context),
+                dividerColor: c.border,
+                dividerHeight: 0.6,
+                indicatorSize: TabBarIndicatorSize.label,
+                indicator: UnderlineTabIndicator(
+                  borderRadius: BorderRadius.circular(2),
+                  borderSide: BorderSide(color: c.accent, width: 2.5),
                 ),
+                labelColor: c.textPrimary,
+                unselectedLabelColor: c.textMuted,
                 labelPadding: const EdgeInsets.symmetric(horizontal: 4),
                 labelStyle: const TextStyle(
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.w600,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
                 ),
                 unselectedLabelStyle: const TextStyle(
-                  fontSize: 12.5,
+                  fontSize: 13,
                   fontWeight: FontWeight.w500,
                 ),
                 tabs: const [
@@ -641,7 +631,15 @@ class _LibraryPageState extends State<LibraryPage> {
                     ),
                     if (favList.isNotEmpty)
                       SliverPadding(
-                        padding: const EdgeInsets.fromLTRB(14, 0, 14, 24),
+                        padding: EdgeInsets.fromLTRB(
+                          14,
+                          0,
+                          14,
+                          ovpFloatingNavBottomPadding(
+                            context,
+                            isTv: widget.state.isTvMode,
+                          ),
+                        ),
                         sliver: SliverGrid(
                           gridDelegate:
                               SliverGridDelegateWithFixedCrossAxisCount(
@@ -737,7 +735,15 @@ class _LibraryPageState extends State<LibraryPage> {
                 ),
                 // 2. Watch History rich cards
                 ListView(
-                  padding: const EdgeInsets.fromLTRB(14, 12, 14, 24),
+                  padding: EdgeInsets.fromLTRB(
+                    14,
+                    12,
+                    14,
+                    ovpFloatingNavBottomPadding(
+                      context,
+                      isTv: widget.state.isTvMode,
+                    ),
+                  ),
                   children: [
                     if (!widget.state.recordWatchHistory)
                       Padding(
@@ -867,9 +873,9 @@ class _LibraryPageState extends State<LibraryPage> {
                           );
 
                           return Padding(
-                            padding: const EdgeInsets.only(bottom: 10),
+                            padding: const EdgeInsets.only(bottom: 14),
                             child: OvpFocusable(
-                              borderRadius: c.cardRadius,
+                              borderRadius: 12,
                               focusScale: 1.02,
                               onSelect: _managingHistory
                                   ? () => setState(() {
@@ -884,110 +890,135 @@ class _LibraryPageState extends State<LibraryPage> {
                                         }
                                       })
                                   : () => widget.onOpenMedia(pid, mid),
-                              child: Container(
-                                decoration: BoxDecoration(
-                                  color: c.surface1,
-                                  borderRadius:
-                                      BorderRadius.circular(c.cardRadius),
-                                  border: Border.all(
-                                    color: selected ? c.accent : c.border,
-                                    width: selected ? 1.1 : 0.8,
-                                  ),
-                                ),
-                                child: Padding(
-                                padding: const EdgeInsets.all(10),
-                                child: Row(
-                                  children: [
-                                    if (_managingHistory)
-                                      Padding(
-                                        padding: const EdgeInsets.only(right: 6),
-                                        child: Icon(
-                                          selected
-                                              ? Icons.check_circle
-                                              : Icons.circle_outlined,
-                                          color: selected
-                                              ? c.accent
-                                              : c.textDim,
-                                          size: 20,
+                              child: Material(
+                                color: Colors.transparent,
+                                child: InkWell(
+                                  borderRadius: BorderRadius.circular(12),
+                                  onTap: _managingHistory
+                                      ? () => setState(() {
+                                            if (selected) {
+                                              _selectedHistoryKeys.remove(
+                                                entry.key,
+                                              );
+                                            } else {
+                                              _selectedHistoryKeys.add(
+                                                entry.key.toString(),
+                                              );
+                                            }
+                                          })
+                                      : () => widget.onOpenMedia(pid, mid),
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      vertical: 2,
+                                    ),
+                                    child: Row(
+                                      children: [
+                                        if (_managingHistory)
+                                          Padding(
+                                            padding: const EdgeInsets.only(
+                                              right: 8,
+                                            ),
+                                            child: Icon(
+                                              selected
+                                                  ? Icons.check_circle
+                                                  : Icons.circle_outlined,
+                                              color: selected
+                                                  ? c.accent
+                                                  : c.textDim,
+                                              size: 20,
+                                            ),
+                                          ),
+                                        ClipRRect(
+                                          borderRadius:
+                                              BorderRadius.circular(10),
+                                          child: SizedBox(
+                                            width: 112,
+                                            height: 63,
+                                            child: Stack(
+                                              fit: StackFit.expand,
+                                              children: [
+                                                MediaPosterImage(
+                                                  url: _assets.urlFor(
+                                                        '$pid::$mid',
+                                                      ) ??
+                                                      extractPlainCoverUrl(
+                                                        _resolveCoverRef(
+                                                          pid,
+                                                          mid,
+                                                          h,
+                                                          histMap,
+                                                        ),
+                                                      ),
+                                                  title: '${h['title']}',
+                                                  fit: BoxFit.cover,
+                                                  cacheWidth: 260,
+                                                ),
+                                                Positioned(
+                                                  left: 0,
+                                                  right: 0,
+                                                  bottom: 0,
+                                                  child:
+                                                      LinearProgressIndicator(
+                                                    value: ratio,
+                                                    minHeight: 3,
+                                                    backgroundColor:
+                                                        Colors.white24,
+                                                    valueColor:
+                                                        AlwaysStoppedAnimation<
+                                                          Color
+                                                        >(c.accent),
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
                                         ),
-                                      ),
-                                    ClipRRect(
-                                      borderRadius: BorderRadius.circular(7),
-                                      child: SizedBox(
-                                        width: 52,
-                                        height: 72,
-                                        child: MediaPosterImage(
-                                          url: _assets.urlFor('$pid::$mid') ??
-                                              extractPlainCoverUrl(
-                                                _resolveCoverRef(
-                                                  pid,
-                                                  mid,
-                                                  h,
-                                                  histMap,
+                                        const SizedBox(width: 14),
+                                        Expanded(
+                                          child: Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: [
+                                              Text(
+                                                '${h['title']}',
+                                                maxLines: 2,
+                                                overflow: TextOverflow.ellipsis,
+                                                style: TextStyle(
+                                                  fontSize: 14.5,
+                                                  fontWeight: FontWeight.w600,
+                                                  height: 1.25,
+                                                  color: c.textPrimary,
                                                 ),
                                               ),
-                                          title: '${h['title']}',
-                                          cacheWidth: 160,
-                                        ),
-                                      ),
-                                    ),
-                                    const SizedBox(width: 12),
-                                    Expanded(
-                                      child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          Text(
-                                            '${h['title']}',
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
-                                            style: TextStyle(
-                                              fontSize: 14,
-                                              fontWeight: FontWeight.w600,
-                                              color: c.textPrimary,
-                                            ),
-                                          ),
-                                          const SizedBox(height: 4),
-                                          Text(
-                                            '${lp['episodeLabel'] ?? lp['episodeId'] ?? ''} · '
-                                            '${posSec.round()}s'
-                                            '${completed ? " · 已看完" : ""}',
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
-                                            style: TextStyle(
-                                              fontSize: 12,
-                                              color: c.textMuted,
-                                            ),
-                                          ),
-                                          const SizedBox(height: 8),
-                                          ClipRRect(
-                                            borderRadius:
-                                                BorderRadius.circular(2),
-                                            child: LinearProgressIndicator(
-                                              value: ratio,
-                                              minHeight: 3,
-                                              backgroundColor: c.surface3,
-                                              valueColor:
-                                                  AlwaysStoppedAnimation<Color>(
-                                                c.accent,
+                                              const SizedBox(height: 4),
+                                              Text(
+                                                '${lp['episodeLabel'] ?? lp['episodeId'] ?? ''} · '
+                                                '${posSec.round()}s'
+                                                '${completed ? " · 已看完" : ""}',
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
+                                                style: TextStyle(
+                                                  fontSize: 12,
+                                                  color: c.textMuted,
+                                                ),
                                               ),
-                                            ),
+                                            ],
                                           ),
-                                        ],
-                                      ),
-                                    ),
-                                    if (!_managingHistory)
-                                      IconButton(
-                                        icon: Icon(
-                                          Icons.play_circle_outline_rounded,
-                                          color: c.accent,
                                         ),
-                                        onPressed: () =>
-                                            widget.onOpenMedia(pid, mid),
-                                      ),
-                                  ],
+                                        if (!_managingHistory)
+                                          IconButton(
+                                            icon: Icon(
+                                              Icons.play_arrow_rounded,
+                                              color: c.textMuted,
+                                              size: 22,
+                                            ),
+                                            onPressed: () =>
+                                                widget.onOpenMedia(pid, mid),
+                                          ),
+                                      ],
+                                    ),
+                                  ),
                                 ),
-                              ),
                               ),
                             ),
                           );
@@ -1107,7 +1138,15 @@ class _LibraryPageState extends State<LibraryPage> {
                         ),
                         if (_cloudItems.isNotEmpty)
                           SliverPadding(
-                            padding: const EdgeInsets.fromLTRB(14, 0, 14, 24),
+                            padding: EdgeInsets.fromLTRB(
+                              14,
+                              0,
+                              14,
+                              ovpFloatingNavBottomPadding(
+                                context,
+                                isTv: widget.state.isTvMode,
+                              ),
+                            ),
                             sliver: SliverGrid(
                               gridDelegate:
                                   SliverGridDelegateWithFixedCrossAxisCount(
@@ -1145,7 +1184,15 @@ class _LibraryPageState extends State<LibraryPage> {
                 ),
                 // 4. Cross-source links
                 ListView(
-                  padding: const EdgeInsets.fromLTRB(14, 12, 14, 24),
+                  padding: EdgeInsets.fromLTRB(
+                    14,
+                    12,
+                    14,
+                    ovpFloatingNavBottomPadding(
+                      context,
+                      isTv: widget.state.isTvMode,
+                    ),
+                  ),
                   children: [
                     if (links.isEmpty)
                       Padding(
@@ -1166,14 +1213,13 @@ class _LibraryPageState extends State<LibraryPage> {
                     for (final l in links)
                       Padding(
                         padding: const EdgeInsets.only(bottom: 8),
-                        child: Material(
-                          color: c.surface1,
-                          clipBehavior: Clip.antiAlias,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(c.cardRadius),
-                            side: BorderSide(color: c.border, width: 0.8),
-                          ),
-                          child: ListTile(
+                        child: LuminaGlassBox(
+                          useBlur: false,
+                          borderRadius: 20,
+                          borderColor: c.glassBorder,
+                          child: Material(
+                            color: Colors.transparent,
+                            child: ListTile(
                             leading: Container(
                               width: 36,
                               height: 36,
@@ -1198,6 +1244,7 @@ class _LibraryPageState extends State<LibraryPage> {
                               '${l['toPluginId']}',
                               '${l['toMediaId']}',
                             ),
+                          ),
                           ),
                         ),
                       ),

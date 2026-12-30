@@ -1205,9 +1205,12 @@ class _PluginsPageState extends State<PluginsPage>
         .where((p) => p.kind == 'resolver')
         .toList();
 
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('插件中心'),
+    return LuminousAuraBackdrop(
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        appBar: AppBar(
+          backgroundColor: Colors.transparent,
+          title: const Text('插件中心'),
         actions: [
           PopupMenuButton<String>(
             tooltip: '清理插件',
@@ -1709,6 +1712,7 @@ class _PluginsPageState extends State<PluginsPage>
           ),
         ],
       ),
+    ),
     );
   }
 

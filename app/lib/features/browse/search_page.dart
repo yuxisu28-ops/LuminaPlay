@@ -624,158 +624,135 @@ class _SearchPageState extends State<SearchPage> {
                   Text(
                     '搜索',
                     style: TextStyle(
-                      fontSize: 22,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: -0.4,
+                      fontSize: 28,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: -0.6,
                       color: c.textPrimary,
                     ),
                   ),
                   const SizedBox(height: 12),
-                  // Rounded search console card
+                  // Single sleek borderless matte pill search bar
                   Container(
-                    padding: const EdgeInsets.all(10),
+                    padding: const EdgeInsets.fromLTRB(4, 3, 5, 3),
                     decoration: BoxDecoration(
-                      color: c.surface1,
-                      borderRadius: BorderRadius.circular(c.cardRadius),
-                      border: Border.all(color: c.border, width: 0.8),
-                      boxShadow: ovpSoftShadow(context),
+                      color: c.surface2,
+                      borderRadius: BorderRadius.circular(28),
                     ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: TextField(
-                      controller: _queryController,
-                      onChanged: _onQueryChanged,
-                      onSubmitted: (_) => _submit(),
-                      decoration: InputDecoration(
-                        hintText: '搜索影片、剧集、关键词...',
-                        prefixIcon: Icon(
-                          Icons.search_rounded,
-                          color: c.textMuted,
-                          size: 20,
-                        ),
-                        suffixIcon: _queryController.text.isNotEmpty
-                            ? IconButton(
-                                icon: const Icon(Icons.close, size: 18),
-                                onPressed: () {
-                                  _queryController.clear();
-                                  setState(() => _suggestions = []);
-                                },
-                              )
-                            : null,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  FilledButton(
-                    onPressed: _searching ? null : () => _submit(),
-                    child: const Text('搜索'),
-                  ),
-                ],
-              ),
-              if (searchable.isNotEmpty) ...[
-                const SizedBox(height: 10),
-                SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: Row(
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.only(right: 6),
-                        child: ChoiceChip(
-                          label: const Text('综合全部源'),
-                          selected: _selectedSourceIds.isEmpty,
-                          onSelected: (_) =>
-                              setState(() => _selectedSourceIds.clear()),
-                        ),
-                      ),
-                      for (final src in searchable)
-                        Padding(
-                          padding: const EdgeInsets.only(right: 6),
-                          child: FilterChip(
-                            label: Text(src.name),
-                            selected: _selectedSourceIds.contains(src.id),
-                            onSelected: (on) {
-                              setState(() {
-                                if (on) {
-                                  _selectedSourceIds.add(src.id);
-                                } else {
-                                  _selectedSourceIds.remove(src.id);
-                                }
-                              });
-                            },
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: TextField(
+                            controller: _queryController,
+                            onChanged: _onQueryChanged,
+                            onSubmitted: (_) => _submit(),
+                            decoration: InputDecoration(
+                              filled: false,
+                              hintText: '搜索影片、剧集、关键词...',
+                              border: InputBorder.none,
+                              enabledBorder: InputBorder.none,
+                              focusedBorder: InputBorder.none,
+                              prefixIcon: Icon(
+                                Icons.search_rounded,
+                                color: c.textMuted,
+                                size: 20,
+                              ),
+                              suffixIcon: _queryController.text.isNotEmpty
+                                  ? IconButton(
+                                      icon: const Icon(Icons.close, size: 18),
+                                      onPressed: () {
+                                        _queryController.clear();
+                                        setState(() => _suggestions = []);
+                                      },
+                                    )
+                                  : null,
+                            ),
                           ),
                         ),
-                    ],
+                        const SizedBox(width: 4),
+                        FilledButton(
+                          style: FilledButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 10,
+                            ),
+                            visualDensity: VisualDensity.compact,
+                          ),
+                          onPressed: _searching ? null : () => _submit(),
+                          child: const Text('搜索'),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-              ],
-            ],
-          ),
-        ),
+                  if (searchable.isNotEmpty) ...[
+                    const SizedBox(height: 12),
+                    SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: Row(
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.only(right: 6),
+                            child: ChoiceChip(
+                              label: const Text('综合全部源'),
+                              selected: _selectedSourceIds.isEmpty,
+                              onSelected: (_) =>
+                                  setState(() => _selectedSourceIds.clear()),
+                            ),
+                          ),
+                          for (final src in searchable)
+                            Padding(
+                              padding: const EdgeInsets.only(right: 6),
+                              child: FilterChip(
+                                label: Text(src.name),
+                                selected: _selectedSourceIds.contains(src.id),
+                                onSelected: (on) {
+                                  setState(() {
+                                    if (on) {
+                                      _selectedSourceIds.add(src.id);
+                                    } else {
+                                      _selectedSourceIds.remove(src.id);
+                                    }
+                                  });
+                                },
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ],
         if (_suggestions.isNotEmpty) ...[
-          const SizedBox(height: 12),
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: c.surface1,
-              borderRadius: BorderRadius.circular(c.cardRadius),
-              border: Border.all(color: c.border, width: 0.8),
-            ),
-            child: Wrap(
-              spacing: 8,
-              runSpacing: 6,
-              children: [
-                for (final s in _suggestions)
-                  ActionChip(label: Text(s), onPressed: () => _submit(s)),
-              ],
-            ),
+          const SizedBox(height: 18),
+          const LuminousSectionHeader(title: '相关搜索'),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final s in _suggestions)
+                ActionChip(label: Text(s), onPressed: () => _submit(s)),
+            ],
           ),
         ],
         if (_resultsBySource.isEmpty &&
             _errorsBySource.isEmpty &&
             widget.state.searchHistory.isNotEmpty) ...[
-          const SizedBox(height: 16),
-          Container(
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              color: c.surface1,
-              borderRadius: BorderRadius.circular(c.cardRadius),
-              border: Border.all(color: c.border, width: 0.8),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Text(
-                      '搜索历史',
-                      style: TextStyle(
-                        fontSize: 13.5,
-                        fontWeight: FontWeight.w600,
-                        color: c.textMuted,
-                      ),
-                    ),
-                    const Spacer(),
-                    TextButton(
-                      onPressed: widget.state.clearSearchHistory,
-                      child: const Text('清空'),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 6),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 6,
-                  children: [
-                    for (final h in widget.state.searchHistory)
-                      ActionChip(label: Text(h), onPressed: () => _submit(h)),
-                  ],
-                ),
-              ],
-            ),
+          const SizedBox(height: 22),
+          Row(
+            children: [
+              const Expanded(child: LuminousSectionHeader(title: '搜索历史')),
+              TextButton(
+                onPressed: widget.state.clearSearchHistory,
+                child: const Text('清空'),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final h in widget.state.searchHistory)
+                ActionChip(label: Text(h), onPressed: () => _submit(h)),
+            ],
           ),
         ],
         if (hasResults) ...[
@@ -1008,7 +985,11 @@ class _SearchPageState extends State<SearchPage> {
                 ),
             ],
           ],
-          const SliverToBoxAdapter(child: SizedBox(height: 24)),
+          SliverToBoxAdapter(
+            child: SizedBox(
+              height: ovpFloatingNavBottomPadding(context, isTv: false),
+            ),
+          ),
         ],
       ),
     );

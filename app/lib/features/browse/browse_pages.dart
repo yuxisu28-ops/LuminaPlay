@@ -68,10 +68,6 @@ class _BrowsePageState extends State<BrowsePage> {
   final Map<String, List<Map<String, Object?>>> _catCache = {};
   final ScrollController _scrollCtrl = ScrollController();
   late final AssetSessionManager _assets = AssetSessionManager(widget.state);
-  late final AssetSessionManager _historyAssets = AssetSessionManager(
-    widget.state,
-  );
-  String _historySignature = '';
   bool _compactGrid = false;
 
   @override
@@ -79,15 +75,8 @@ class _BrowsePageState extends State<BrowsePage> {
     super.initState();
     _scrollCtrl.addListener(_onScroll);
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      _syncHistoryCovers();
       _loadPage(reset: true, reloadCategories: true);
     });
-  }
-
-  @override
-  void didUpdateWidget(covariant BrowsePage oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    _syncHistoryCovers();
   }
 
   @override
@@ -95,60 +84,7 @@ class _BrowsePageState extends State<BrowsePage> {
     _scrollCtrl.removeListener(_onScroll);
     _scrollCtrl.dispose();
     _assets.dispose();
-    _historyAssets.dispose();
     super.dispose();
-  }
-
-  List<Map<String, Object?>> _recentHistoryItems() {
-    if (!widget.state.effectiveShowContinueWatching) return const [];
-    final histMap =
-        (widget.state.librarySnapshot['history'] as Map?) ?? const {};
-    final list = histMap.values
-        .whereType<Map>()
-        .where(
-          (e) => widget.state.isHistoryPluginAllowed(
-            e['pluginId']?.toString() ?? '',
-          ),
-        )
-        .map((e) => e.cast<String, Object?>())
-        .toList()
-      ..sort((a, b) {
-        final la = (a['lastProgress'] as Map?) ?? const {};
-        final lb = (b['lastProgress'] as Map?) ?? const {};
-        final ta = (la['updatedAtMs'] as num?)?.toInt() ?? 0;
-        final tb = (lb['updatedAtMs'] as num?)?.toInt() ?? 0;
-        return tb.compareTo(ta);
-      });
-    return list.take(6).toList();
-  }
-
-  void _syncHistoryCovers() {
-    final recent = _recentHistoryItems();
-    final byPlugin = <String, Map<String, Object?>>{};
-    final sigParts = <String>[];
-    for (final h in recent) {
-      final pid = h['pluginId']?.toString() ?? '';
-      final mid = h['mediaId']?.toString() ?? '';
-      final cover = h['cover'];
-      if (pid.isEmpty || mid.isEmpty || cover == null) continue;
-      final coverStr = extractPlainCoverUrl(cover) ?? cover.toString();
-      if (coverStr.isEmpty) continue;
-      final key = '$pid::$mid';
-      byPlugin.putIfAbsent(pid, () => {})[key] = cover;
-      sigParts.add('$key=$coverStr');
-    }
-    sigParts.sort();
-    final sig = sigParts.join('|');
-    if (sig == _historySignature) return;
-    _historySignature = sig;
-    if (byPlugin.isEmpty) return;
-
-    unawaited(() async {
-      for (final entry in byPlugin.entries) {
-        await _historyAssets.prepareForPlugin(entry.key, entry.value);
-      }
-      if (mounted) setState(() {});
-    }());
   }
 
   void _onScroll() {
@@ -577,7 +513,6 @@ class _BrowsePageState extends State<BrowsePage> {
         : (isTv ? 5 : (isWide ? 5 : (_compactGrid ? 3 : 2)));
     final historyMap =
         (widget.state.librarySnapshot['history'] as Map?) ?? const {};
-    final recentHistory = _recentHistoryItems();
     final subCats = _subCategories;
     final sorts = _activeSorts;
     final filtersSchema = _activeFiltersSchema;
@@ -1162,78 +1097,6 @@ class _BrowsePageState extends State<BrowsePage> {
                       controller: _scrollCtrl,
                       physics: const AlwaysScrollableScrollPhysics(),
                       slivers: [
-                        if (recentHistory.isNotEmpty && _sections.isEmpty)
-                          SliverToBoxAdapter(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Padding(
-                                  padding: const EdgeInsets.fromLTRB(
-                                    14,
-                                    10,
-                                    14,
-                                    8,
-                                  ),
-                                  child: LuminousSectionHeader(
-                                    title: '继续观看',
-                                    badge: '${recentHistory.length}',
-                                  ),
-                                ),
-                                SizedBox(
-                                  height: 112,
-                                  child: OvpFocusRegion(
-                                    memoryKey: 'ovp/browse/resume',
-                                    debugLabel: 'browse-resume',
-                                    child: ListView.separated(
-                                      scrollDirection: Axis.horizontal,
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 16,
-                                        vertical: 4,
-                                      ),
-                                    itemCount: recentHistory.length,
-                                    separatorBuilder: (_, _) =>
-                                        const SizedBox(width: 10),
-                                    itemBuilder: (context, idx) {
-                                      final h = recentHistory[idx];
-                                      final pid = '${h['pluginId']}';
-                                      final mid = '${h['mediaId']}';
-                                      final lp = (h['lastProgress'] as Map?) ??
-                                          const {};
-                                      final posSec =
-                                          (lp['positionSec'] as num?)
-                                                  ?.toDouble() ??
-                                              0.0;
-                                      final durSec =
-                                          (lp['durationSec'] as num?)
-                                                  ?.toDouble() ??
-                                              0.0;
-                                      final completed = lp['completed'] == true;
-                                      final ratio = durSec > 0
-                                          ? (posSec / durSec).clamp(0.0, 1.0)
-                                          : (completed ? 1.0 : 0.0);
-                                      final ep =
-                                          lp['episodeLabel'] ??
-                                          lp['episodeId'] ??
-                                          '';
-                                      return ResumeWatchCard(
-                                        url: _historyAssets.urlFor(
-                                          '$pid::$mid',
-                                        ),
-                                        title: '${h['title'] ?? ''}',
-                                        subtitle:
-                                            '$ep${completed ? " · 已看完" : " · ${posSec.round()}s"}',
-                                        progress: ratio,
-                                        onTap: () =>
-                                            widget.onOpenMedia(pid, mid),
-                                      );
-                                    },
-                                  ),
-                                ),
-                                ),
-                                const SizedBox(height: 6),
-                              ],
-                            ),
-                          ),
                         if (_sections.isNotEmpty)
                           SliverPadding(
                             padding: const EdgeInsets.symmetric(vertical: 8),
@@ -1357,7 +1220,12 @@ class _BrowsePageState extends State<BrowsePage> {
                               isTv ? 16 : 14,
                               4,
                               isTv ? 16 : 14,
-                              18,
+                              _nextCursor != null
+                                  ? 18
+                                  : ovpFloatingNavBottomPadding(
+                                      context,
+                                      isTv: isTv,
+                                    ),
                             ),
                             sliver: SliverGrid.builder(
                               gridDelegate:
@@ -1378,7 +1246,12 @@ class _BrowsePageState extends State<BrowsePage> {
                           if (_nextCursor != null)
                             SliverToBoxAdapter(
                               child: Padding(
-                                padding: const EdgeInsets.only(bottom: 24),
+                                padding: EdgeInsets.only(
+                                  bottom: ovpFloatingNavBottomPadding(
+                                    context,
+                                    isTv: isTv,
+                                  ),
+                                ),
                                 child: Center(
                                   child: _loading
                                       ? const SizedBox(

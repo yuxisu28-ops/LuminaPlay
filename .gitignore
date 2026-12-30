@@ -35,3 +35,26 @@ app/ohos/hvigor/.hvigor/
 .idea/
 .vscode/
 *.iml
+
+# Signing / Secrets
+*.p12
+*.p7b
+*.cer
+*.csr
+*.jks
+*.keystore
+*.mobileprovision
+*.provisionprofile
+.env
+.env.*
+
+# Release binaries
+*.hap
+*.apk
+*.aab
+*.ipa
+*.dmg
+*.msix
+
+# Generated macOS plugin registrant
+app/macos/Flutter/GeneratedPluginRegistrant.swift

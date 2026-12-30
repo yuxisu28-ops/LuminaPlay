@@ -268,6 +268,7 @@ class _OvpAppShellState extends State<OvpAppShell>
                   ? OvpTheme.overlayStyleFor(Brightness.dark)
                   : OvpTheme.overlayStyleFor(Theme.of(context).brightness),
               child: Scaffold(
+              extendBody: !useSideRail,
               body: Column(
                 children: [
                   if (state.authPrompt != null || state.pendingUpdateCount > 0)
@@ -310,87 +311,31 @@ class _OvpAppShellState extends State<OvpAppShell>
                     ),
                   Expanded(
                     child: useSideRail
-                        ? Row(
-                            children: [
-                              if (isTv)
-                                _TvSideRail(
-                                  tab: state.currentTab,
-                                  collapsed: state.sidebarCollapsed,
-                                  onToggleCollapse: state.toggleSidebar,
-                                  onSelect: state.setTab,
-                                  onOpenLanPush: () => _openLanPush(context),
-                                  onOpenPlugins: () => _openPlugins(context),
-                                  onOpenSettings: () => _openSettings(context),
-                                )
-                              else
-                                NavigationRail(
-                                  extended: !state.sidebarCollapsed,
-                                  selectedIndex: state.currentTab.index,
-                                  onDestinationSelected: (i) =>
-                                      state.setTab(AppTab.values[i]),
-                                  leading: IconButton(
-                                    icon: Icon(
-                                      state.sidebarCollapsed
-                                          ? Icons.menu
-                                          : Icons.menu_open,
-                                    ),
-                                    onPressed: state.toggleSidebar,
+                        ? LuminousAuraBackdrop(
+                            child: Row(
+                              children: [
+                                if (isTv)
+                                  _TvSideRail(
+                                    tab: state.currentTab,
+                                    collapsed: state.sidebarCollapsed,
+                                    onToggleCollapse: state.toggleSidebar,
+                                    onSelect: state.setTab,
+                                    onOpenLanPush: () => _openLanPush(context),
+                                    onOpenPlugins: () => _openPlugins(context),
+                                    onOpenSettings: () => _openSettings(context),
+                                  )
+                                else
+                                  _DesktopGlassRail(
+                                    tab: state.currentTab,
+                                    collapsed: state.sidebarCollapsed,
+                                    onToggleCollapse: state.toggleSidebar,
+                                    onSelect: state.setTab,
+                                    onOpenPlugins: () => _openPlugins(context),
+                                    onOpenSettings: () => _openSettings(context),
                                   ),
-                                  trailing: Expanded(
-                                    child: Align(
-                                      alignment: Alignment.bottomCenter,
-                                      child: Padding(
-                                        padding:
-                                            const EdgeInsets.only(bottom: 12),
-                                        child: Column(
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: [
-                                            IconButton(
-                                              tooltip: '插件中心',
-                                              icon: const Icon(
-                                                Icons.extension_outlined,
-                                              ),
-                                              onPressed: () =>
-                                                  _openPlugins(context),
-                                            ),
-                                            IconButton(
-                                              tooltip: '设置',
-                                              icon: const Icon(
-                                                Icons.settings_outlined,
-                                              ),
-                                              onPressed: () =>
-                                                  _openSettings(context),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                  destinations: const [
-                                    NavigationRailDestination(
-                                      icon: Icon(Icons.home_outlined),
-                                      selectedIcon: Icon(Icons.home),
-                                      label: Text('首页'),
-                                    ),
-                                    NavigationRailDestination(
-                                      icon: Icon(Icons.search),
-                                      label: Text('搜索'),
-                                    ),
-                                    NavigationRailDestination(
-                                      icon: Icon(Icons.grid_view_outlined),
-                                      selectedIcon: Icon(Icons.grid_view),
-                                      label: Text('分类'),
-                                    ),
-                                    NavigationRailDestination(
-                                      icon: Icon(Icons.person_outline),
-                                      selectedIcon: Icon(Icons.person),
-                                      label: Text('我的'),
-                                    ),
-                                  ],
-                                ),
-                              const VerticalDivider(width: 1),
-                              Expanded(child: wrappedBody),
-                            ],
+                                Expanded(child: wrappedBody),
+                              ],
+                            ),
                           )
                         : wrappedBody,
                   ),
@@ -440,11 +385,13 @@ class _OvpAppShellState extends State<OvpAppShell>
     );
 
     final isTv = state.isTvMode;
+    final useSideRail = MediaQuery.sizeOf(context).width >= 900 || isTv;
     return switch (tab) {
       AppTab.home => isTv
           ? buildBrowse(tvHomeMode: true)
           : ImmersiveHomePage(
               state: state,
+              bottomOverlayPadding: useSideRail ? 0.0 : 82.0,
               active: !isTv &&
                   state.currentTab == AppTab.home &&
                   _overlayDepth == 0,
@@ -583,33 +530,246 @@ class _TvSideRail extends StatelessWidget {
     return OvpFocusRegion(
       memoryKey: 'ovp/tv/rail',
       debugLabel: 'tv-rail',
-      child: Container(
-        width: collapsed ? 76 : 196,
-        color: c.surface1,
-        padding: const EdgeInsets.fromLTRB(12, 18, 12, 16),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(12, 12, 4, 12),
+        child: LuminaGlassBox(
+          useBlur: false,
+          borderRadius: 22,
+          width: collapsed ? 76 : 200,
+          shadows: ovpSoftShadow(context, strong: true),
+          padding: const EdgeInsets.fromLTRB(12, 18, 12, 16),
+          child: Column(
+            children: [
+              OvpFocusable(
+                borderRadius: 12,
+                focusScale: 1.03,
+                onSelect: onToggleCollapse,
+                semanticLabel: collapsed ? '展开侧栏' : '折叠侧栏',
+                child: Padding(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: collapsed ? 0 : 8,
+                    vertical: 8,
+                  ),
+                  child: Row(
+                    mainAxisAlignment: collapsed
+                        ? MainAxisAlignment.center
+                        : MainAxisAlignment.start,
+                    children: [
+                      Container(
+                        width: 32,
+                        height: 32,
+                        decoration: BoxDecoration(
+                          color: c.accent,
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Icon(
+                          Icons.play_arrow_rounded,
+                          size: 20,
+                          color: c.onAccent,
+                        ),
+                      ),
+                      if (!collapsed) ...[
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            'LuminaPlay TV',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 15.5,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: -0.2,
+                              color: c.textPrimary,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 14),
+              for (final (target, label, icon, activeIcon) in items)
+                _railButton(
+                  context: context,
+                  icon: tab == target ? activeIcon : icon,
+                  label: label,
+                  selected: tab == target,
+                  autofocus: tab == target,
+                  onSelect: () => onSelect(target),
+                ),
+              const Spacer(),
+              Divider(color: c.glassBorder, height: 18),
+              _railButton(
+                context: context,
+                icon: Icons.qr_code_2_rounded,
+                label: '手机传源',
+                selected: false,
+                onSelect: onOpenLanPush,
+              ),
+              _railButton(
+                context: context,
+                icon: Icons.extension_outlined,
+                label: '插件中心',
+                selected: false,
+                onSelect: onOpenPlugins,
+              ),
+              _railButton(
+                context: context,
+                icon: Icons.settings_outlined,
+                label: '设置',
+                selected: false,
+                onSelect: onOpenSettings,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _DesktopGlassRail extends StatelessWidget {
+  const _DesktopGlassRail({
+    required this.tab,
+    required this.collapsed,
+    required this.onToggleCollapse,
+    required this.onSelect,
+    required this.onOpenPlugins,
+    required this.onOpenSettings,
+  });
+
+  final AppTab tab;
+  final bool collapsed;
+  final VoidCallback onToggleCollapse;
+  final ValueChanged<AppTab> onSelect;
+  final VoidCallback onOpenPlugins;
+  final VoidCallback onOpenSettings;
+
+  Widget _item({
+    required BuildContext context,
+    required IconData icon,
+    required String label,
+    required bool selected,
+    required VoidCallback onTap,
+  }) {
+    final c = OvpColors.of(context);
+    final button = Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(14),
+        hoverColor: c.accent.withAlpha(20),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 180),
+          padding: EdgeInsets.symmetric(
+            horizontal: collapsed ? 0 : 12,
+            vertical: 10,
+          ),
+          decoration: BoxDecoration(
+            color: selected ? c.accentTint : Colors.transparent,
+            borderRadius: BorderRadius.circular(14),
+            border: selected
+                ? Border.all(color: c.accent.withAlpha(110), width: 0.9)
+                : Border.all(color: Colors.transparent, width: 0.9),
+          ),
+          child: Row(
+            mainAxisAlignment:
+                collapsed ? MainAxisAlignment.center : MainAxisAlignment.start,
+            children: [
+              Icon(
+                icon,
+                size: 20,
+                color: selected ? c.accent : c.textMuted,
+              ),
+              if (!collapsed) ...[
+                const SizedBox(width: 11),
+                Expanded(
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 13.5,
+                      fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                      color: selected ? c.accent : c.textPrimary,
+                    ),
+                  ),
+                ),
+                if (selected)
+                  Container(
+                    width: 6,
+                    height: 6,
+                    decoration: BoxDecoration(
+                      color: c.accent,
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 3),
+      child: collapsed ? Tooltip(message: label, child: button) : button,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = OvpColors.of(context);
+    final items = const [
+      (AppTab.home, '首页', Icons.home_outlined, Icons.home_rounded),
+      (AppTab.search, '搜索', Icons.search_rounded, Icons.search_rounded),
+      (AppTab.category, '分类', Icons.grid_view_outlined, Icons.grid_view_rounded),
+      (AppTab.profile, '我的', Icons.person_outline_rounded, Icons.person_rounded),
+    ];
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 12, 4, 12),
+      child: LuminaGlassBox(
+        useBlur: true,
+        blurSigma: 22,
+        borderRadius: 22,
+        width: collapsed ? 72 : 204,
+        shadows: ovpSoftShadow(context, strong: true),
+        padding: const EdgeInsets.fromLTRB(10, 14, 10, 12),
         child: Column(
           children: [
-            OvpFocusable(
-              borderRadius: 12,
-              focusScale: 1.03,
-              onSelect: onToggleCollapse,
-              semanticLabel: collapsed ? '展开侧栏' : '折叠侧栏',
-              child: Padding(
-                padding: EdgeInsets.symmetric(
-                  horizontal: collapsed ? 0 : 8,
-                  vertical: 8,
+            if (collapsed) ...[
+              Container(
+                width: 34,
+                height: 34,
+                decoration: BoxDecoration(
+                  color: c.accent,
+                  borderRadius: BorderRadius.circular(11),
                 ),
+                child: Icon(
+                  Icons.play_arrow_rounded,
+                  size: 20,
+                  color: c.onAccent,
+                ),
+              ),
+              const SizedBox(height: 6),
+              IconButton(
+                tooltip: '展开侧栏',
+                iconSize: 19,
+                icon: Icon(Icons.menu_rounded, color: c.textMuted),
+                onPressed: onToggleCollapse,
+              ),
+            ] else
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
                 child: Row(
-                  mainAxisAlignment: collapsed
-                      ? MainAxisAlignment.center
-                      : MainAxisAlignment.start,
                   children: [
                     Container(
-                      width: 30,
-                      height: 30,
+                      width: 32,
+                      height: 32,
                       decoration: BoxDecoration(
                         color: c.accent,
-                        borderRadius: BorderRadius.circular(9),
+                        borderRadius: BorderRadius.circular(10),
                       ),
                       child: Icon(
                         Icons.play_arrow_rounded,
@@ -617,58 +777,54 @@ class _TvSideRail extends StatelessWidget {
                         color: c.onAccent,
                       ),
                     ),
-                    if (!collapsed) ...[
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Text(
-                          'LuminaPlay TV',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: 0.2,
-                            color: c.textPrimary,
-                          ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        'LuminaPlay',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 15.5,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: -0.3,
+                          color: c.textPrimary,
                         ),
                       ),
-                    ],
+                    ),
+                    IconButton(
+                      tooltip: '折叠侧栏',
+                      visualDensity: VisualDensity.compact,
+                      iconSize: 19,
+                      icon: Icon(Icons.menu_open_rounded, color: c.textMuted),
+                      onPressed: onToggleCollapse,
+                    ),
                   ],
                 ),
               ),
-            ),
-            const SizedBox(height: 14),
+            const SizedBox(height: 16),
             for (final (target, label, icon, activeIcon) in items)
-              _railButton(
+              _item(
                 context: context,
                 icon: tab == target ? activeIcon : icon,
                 label: label,
                 selected: tab == target,
-                autofocus: tab == target,
-                onSelect: () => onSelect(target),
+                onTap: () => onSelect(target),
               ),
             const Spacer(),
-            Divider(color: c.border, height: 18),
-            _railButton(
-              context: context,
-              icon: Icons.qr_code_2_rounded,
-              label: '手机传源',
-              selected: false,
-              onSelect: onOpenLanPush,
-            ),
-            _railButton(
+            Divider(color: c.glassBorder, height: 18),
+            _item(
               context: context,
               icon: Icons.extension_outlined,
               label: '插件中心',
               selected: false,
-              onSelect: onOpenPlugins,
+              onTap: onOpenPlugins,
             ),
-            _railButton(
+            _item(
               context: context,
               icon: Icons.settings_outlined,
               label: '设置',
               selected: false,
-              onSelect: onOpenSettings,
+              onTap: onOpenSettings,
             ),
           ],
         ),
@@ -692,11 +848,9 @@ class _MobileTabBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final overVideo = tab == AppTab.home;
     final c = OvpColors.of(context);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final activeColor = overVideo ? Colors.white : c.accent;
-    final inactiveColor = overVideo ? Colors.white60 : c.textMuted;
-    final pillColor = overVideo
-        ? Colors.white.withAlpha(32)
-        : c.accentTint;
+    final inactiveColor = overVideo ? Colors.white70 : c.textMuted;
     final items = const [
       (AppTab.home, '首页', Icons.home_outlined, Icons.home_rounded),
       (AppTab.search, '搜索', Icons.search_rounded, Icons.search_rounded),
@@ -704,104 +858,99 @@ class _MobileTabBar extends StatelessWidget {
       (AppTab.profile, '我的', Icons.person_outline_rounded, Icons.person_rounded),
     ];
 
-    return ColoredBox(
-      color: overVideo ? Colors.black : c.canvas,
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(14, 4, 14, 10),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 5),
-            decoration: BoxDecoration(
-              color: overVideo ? const Color(0xE614161C) : c.surface1,
-              borderRadius: BorderRadius.circular(24),
-              border: Border.all(
-                color: overVideo ? Colors.white.withAlpha(24) : c.border,
-                width: 0.9,
-              ),
-              boxShadow: overVideo
-                  ? null
-                  : ovpSoftShadow(context, strong: true),
-            ),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                for (final (target, label, icon, activeIcon) in items)
-                  Expanded(
-                    child: Material(
-                      color: Colors.transparent,
-                      child: InkWell(
-                        onTap: () => onSelect(target),
-                        borderRadius: BorderRadius.circular(18),
-                        splashColor: Colors.transparent,
-                        highlightColor: Colors.transparent,
-                        child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 180),
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 6,
-                            vertical: 6,
-                          ),
-                          decoration: tab == target
-                              ? BoxDecoration(
-                                  color: pillColor,
-                                  borderRadius: BorderRadius.circular(18),
-                                  border: Border.all(
-                                    color: overVideo
-                                        ? Colors.white24
-                                        : c.accent.withAlpha(75),
-                                    width: 0.8,
-                                  ),
-                                )
-                              : null,
-                          child: showIcons
-                              ? Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Icon(
-                                      tab == target ? activeIcon : icon,
-                                      size: 20,
-                                      color: tab == target
-                                          ? activeColor
-                                          : inactiveColor,
-                                    ),
-                                    const SizedBox(height: 2),
-                                    Text(
-                                      label,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: TextStyle(
-                                        fontSize: 10.5,
-                                        color: tab == target
-                                            ? activeColor
-                                            : inactiveColor,
-                                        fontWeight: tab == target
-                                            ? FontWeight.w600
-                                            : FontWeight.w500,
-                                      ),
-                                    ),
-                                  ],
-                                )
-                              : Text(
-                                  label,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  textAlign: TextAlign.center,
-                                  style: TextStyle(
-                                    fontSize: 13,
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 4, 20, 10),
+        child: LuminaGlassBox(
+          useBlur: true,
+          blurSigma: 28,
+          borderRadius: 32,
+          tintColor: (isDark || overVideo)
+              ? const Color(0xBA0D0F14)
+              : const Color(0xE0FFFFFF),
+          borderColor: (isDark || overVideo)
+              ? Colors.white.withAlpha(24)
+              : Colors.black.withAlpha(16),
+          borderWidth: 0.65,
+          shadows: ovpSoftShadow(context, strong: true),
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 5),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              for (final (target, label, icon, activeIcon) in items)
+                Expanded(
+                  child: Material(
+                    color: Colors.transparent,
+                    child: InkWell(
+                      onTap: () => onSelect(target),
+                      borderRadius: BorderRadius.circular(26),
+                      splashColor: Colors.transparent,
+                      highlightColor: Colors.transparent,
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 220),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 6,
+                        ),
+                        decoration: tab == target
+                            ? BoxDecoration(
+                                color: overVideo
+                                    ? Colors.white.withAlpha(26)
+                                    : (isDark
+                                        ? Colors.white.withAlpha(16)
+                                        : c.accentTint),
+                                borderRadius: BorderRadius.circular(26),
+                              )
+                            : null,
+                        child: showIcons
+                            ? Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    tab == target ? activeIcon : icon,
+                                    size: 20,
                                     color: tab == target
                                         ? activeColor
                                         : inactiveColor,
-                                    fontWeight: tab == target
-                                        ? FontWeight.w700
-                                        : FontWeight.w500,
                                   ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    label,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 10.5,
+                                      color: tab == target
+                                          ? activeColor
+                                          : inactiveColor,
+                                      fontWeight: tab == target
+                                          ? FontWeight.w600
+                                          : FontWeight.w500,
+                                    ),
+                                  ),
+                                ],
+                              )
+                            : Text(
+                                label,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  color: tab == target
+                                      ? activeColor
+                                      : inactiveColor,
+                                  fontWeight: tab == target
+                                      ? FontWeight.w700
+                                      : FontWeight.w500,
                                 ),
-                        ),
+                              ),
                       ),
                     ),
                   ),
-              ],
-            ),
+                ),
+            ],
           ),
         ),
       ),

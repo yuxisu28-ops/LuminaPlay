@@ -1,4 +1,4 @@
-import 'dart:ui' show lerpDouble;
+import 'dart:ui' show ImageFilter, lerpDouble;
 
 import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
@@ -36,8 +36,13 @@ class OvpColors extends ThemeExtension<OvpColors> {
     required this.textDim,
     required this.success,
     required this.danger,
-    this.cardRadius = 12,
-    this.chipRadius = 8,
+    this.cardRadius = 16,
+    this.chipRadius = 12,
+    this.auraPrimary = const Color(0xFF38BDF8),
+    this.auraSecondary = const Color(0xFF6366F1),
+    this.glassFill = const Color(0xB3161A24),
+    this.glassBorder = const Color(0x22FFFFFF),
+    this.glassHighlight = const Color(0x36FFFFFF),
   });
 
   final Color canvas;
@@ -55,185 +60,240 @@ class OvpColors extends ThemeExtension<OvpColors> {
   final Color danger;
   final double cardRadius;
   final double chipRadius;
+  final Color auraPrimary;
+  final Color auraSecondary;
+  final Color glassFill;
+  final Color glassBorder;
+  final Color glassHighlight;
 
   static const obsidianDark = OvpColors(
-    canvas: Color(0xFF111317),
-    surface1: Color(0xFF191C22),
-    surface2: Color(0xFF22262F),
-    surface3: Color(0xFF2B303B),
-    border: Color(0x14FFFFFF),
-    accent: Color(0xFF38BDF8),
-    onAccent: Color(0xFF042433),
-    accentTint: Color(0x2438BDF8),
-    textPrimary: Color(0xFFF3F4F6),
-    textMuted: Color(0xFF9CA3AF),
-    textDim: Color(0xFF6B7280),
+    canvas: Color(0xFF08090C),
+    surface1: Color(0xFF12141A),
+    surface2: Color(0xFF1A1D25),
+    surface3: Color(0xFF242834),
+    border: Color(0x12FFFFFF),
+    accent: Color(0xFFE5B869),
+    onAccent: Color(0xFF1A1306),
+    accentTint: Color(0x22E5B869),
+    textPrimary: Color(0xFFF5F5F7),
+    textMuted: Color(0xFF9A9FA8),
+    textDim: Color(0xFF636873),
     success: Color(0xFF34D399),
     danger: Color(0xFFF87171),
-    cardRadius: 12,
-    chipRadius: 8,
+    cardRadius: 16,
+    chipRadius: 12,
+    auraPrimary: Color(0xFFE5B869),
+    auraSecondary: Color(0xFF2B3040),
+    glassFill: Color(0xAD12141A),
+    glassBorder: Color(0x18FFFFFF),
+    glassHighlight: Color(0x26FFFFFF),
   );
 
   static const obsidianLight = OvpColors(
-    canvas: Color(0xFFF3F1EB),
-    surface1: Color(0xFFFCFBF7),
-    surface2: Color(0xFFECEAE2),
-    surface3: Color(0xFFE2DFD5),
-    border: Color(0x14000000),
-    accent: Color(0xFF0B69C7),
+    canvas: Color(0xFFF5F4F1),
+    surface1: Color(0xFFFFFFFF),
+    surface2: Color(0xFFECEAE4),
+    surface3: Color(0xFFE1DED6),
+    border: Color(0x12000000),
+    accent: Color(0xFF9A6B20),
     onAccent: Color(0xFFFFFFFF),
-    accentTint: Color(0x1C0B69C7),
-    textPrimary: Color(0xFF17191C),
-    textMuted: Color(0xFF5A606B),
-    textDim: Color(0xFF8A909B),
+    accentTint: Color(0x1A9A6B20),
+    textPrimary: Color(0xFF121316),
+    textMuted: Color(0xFF5A5C63),
+    textDim: Color(0xFF8C8E96),
     success: Color(0xFF059669),
     danger: Color(0xFFDC2626),
-    cardRadius: 12,
-    chipRadius: 8,
+    cardRadius: 16,
+    chipRadius: 12,
+    auraPrimary: Color(0xFF9A6B20),
+    auraSecondary: Color(0xFFE1DED6),
+    glassFill: Color(0xD6FFFFFF),
+    glassBorder: Color(0x12000000),
+    glassHighlight: Color(0xEBFFFFFF),
   );
 
   static const crimsonDark = OvpColors(
-    canvas: Color(0xFF0D0C0E),
-    surface1: Color(0xFF171519),
-    surface2: Color(0xFF221F25),
-    surface3: Color(0xFF2D2931),
-    border: Color(0x16FFFFFF),
+    canvas: Color(0xFF09080A),
+    surface1: Color(0xFF131015),
+    surface2: Color(0xFF1C1820),
+    surface3: Color(0xFF26212B),
+    border: Color(0x12FFFFFF),
     accent: Color(0xFFF43F5E),
     onAccent: Color(0xFFFFFFFF),
-    accentTint: Color(0x26F43F5E),
-    textPrimary: Color(0xFFF5F3F4),
-    textMuted: Color(0xFFA19BA3),
-    textDim: Color(0xFF6F6A73),
+    accentTint: Color(0x24F43F5E),
+    textPrimary: Color(0xFFF6F4F5),
+    textMuted: Color(0xFFA29CA0),
+    textDim: Color(0xFF6B6569),
     success: Color(0xFF34D399),
     danger: Color(0xFFFB7185),
-    cardRadius: 8,
-    chipRadius: 6,
+    cardRadius: 14,
+    chipRadius: 12,
+    auraPrimary: Color(0xFFF43F5E),
+    auraSecondary: Color(0xFF2B222C),
+    glassFill: Color(0xAD131015),
+    glassBorder: Color(0x18FFFFFF),
+    glassHighlight: Color(0x26FFFFFF),
   );
 
   static const crimsonLight = OvpColors(
-    canvas: Color(0xFFF7F5F5),
+    canvas: Color(0xFFF6F3F4),
     surface1: Color(0xFFFFFFFF),
-    surface2: Color(0xFFEFEBEB),
-    surface3: Color(0xFFE5DFDF),
-    border: Color(0x14000000),
+    surface2: Color(0xFFEDE7E9),
+    surface3: Color(0xFFE3DCDE),
+    border: Color(0x12000000),
     accent: Color(0xFFDC2626),
     onAccent: Color(0xFFFFFFFF),
     accentTint: Color(0x1ADC2626),
     textPrimary: Color(0xFF181416),
-    textMuted: Color(0xFF5E5559),
-    textDim: Color(0xFF8F858A),
+    textMuted: Color(0xFF5F565A),
+    textDim: Color(0xFF8C8286),
     success: Color(0xFF059669),
     danger: Color(0xFFB91C1C),
-    cardRadius: 8,
-    chipRadius: 6,
+    cardRadius: 14,
+    chipRadius: 12,
+    auraPrimary: Color(0xFFDC2626),
+    auraSecondary: Color(0xFFE3DCDE),
+    glassFill: Color(0xD6FFFFFF),
+    glassBorder: Color(0x12000000),
+    glassHighlight: Color(0xEBFFFFFF),
   );
 
   static const emeraldDark = OvpColors(
-    canvas: Color(0xFF0C1311),
-    surface1: Color(0xFF131E1B),
-    surface2: Color(0xFF1B2A26),
-    surface3: Color(0xFF243732),
-    border: Color(0x16FFFFFF),
+    canvas: Color(0xFF080C0B),
+    surface1: Color(0xFF101615),
+    surface2: Color(0xFF18211F),
+    surface3: Color(0xFF212C2A),
+    border: Color(0x12FFFFFF),
     accent: Color(0xFF10B981),
     onAccent: Color(0xFF03261B),
-    accentTint: Color(0x2610B981),
-    textPrimary: Color(0xFFECF5F1),
-    textMuted: Color(0xFF93ABA2),
-    textDim: Color(0xFF627A71),
+    accentTint: Color(0x2410B981),
+    textPrimary: Color(0xFFF0F5F3),
+    textMuted: Color(0xFF96A5A0),
+    textDim: Color(0xFF62726D),
     success: Color(0xFF34D399),
     danger: Color(0xFFF87171),
-    cardRadius: 12,
-    chipRadius: 10,
+    cardRadius: 16,
+    chipRadius: 12,
+    auraPrimary: Color(0xFF10B981),
+    auraSecondary: Color(0xFF1F2B28),
+    glassFill: Color(0xAD101615),
+    glassBorder: Color(0x18FFFFFF),
+    glassHighlight: Color(0x26FFFFFF),
   );
 
   static const emeraldLight = OvpColors(
-    canvas: Color(0xFFEEF4F1),
-    surface1: Color(0xFFF9FCFA),
-    surface2: Color(0xFFE2ECE7),
-    surface3: Color(0xFFD4E3DC),
-    border: Color(0x14000000),
+    canvas: Color(0xFFF1F5F4),
+    surface1: Color(0xFFFFFFFF),
+    surface2: Color(0xFFE5ECEA),
+    surface3: Color(0xFFD9E3E0),
+    border: Color(0x12000000),
     accent: Color(0xFF059669),
     onAccent: Color(0xFFFFFFFF),
-    accentTint: Color(0x1C059669),
-    textPrimary: Color(0xFF13201B),
-    textMuted: Color(0xFF4F665E),
-    textDim: Color(0xFF7D948B),
+    accentTint: Color(0x1A059669),
+    textPrimary: Color(0xFF131E1B),
+    textMuted: Color(0xFF526660),
+    textDim: Color(0xFF7E928C),
     success: Color(0xFF047857),
     danger: Color(0xFFDC2626),
-    cardRadius: 12,
-    chipRadius: 10,
+    cardRadius: 16,
+    chipRadius: 12,
+    auraPrimary: Color(0xFF059669),
+    auraSecondary: Color(0xFFD9E3E0),
+    glassFill: Color(0xD6FFFFFF),
+    glassBorder: Color(0x12000000),
+    glassHighlight: Color(0xEBFFFFFF),
   );
 
   static const amberDark = OvpColors(
-    canvas: Color(0xFF14120F),
-    surface1: Color(0xFF1E1B16),
-    surface2: Color(0xFF29241D),
-    surface3: Color(0xFF352F26),
-    border: Color(0x16FFFFFF),
+    canvas: Color(0xFF0C0A08),
+    surface1: Color(0xFF161310),
+    surface2: Color(0xFF201C18),
+    surface3: Color(0xFF2B2520),
+    border: Color(0x12FFFFFF),
     accent: Color(0xFFF59E0B),
     onAccent: Color(0xFF261802),
-    accentTint: Color(0x26F59E0B),
-    textPrimary: Color(0xFFF5F1EA),
-    textMuted: Color(0xFFA89E90),
-    textDim: Color(0xFF786E61),
+    accentTint: Color(0x24F59E0B),
+    textPrimary: Color(0xFFF6F3EF),
+    textMuted: Color(0xFFA8A096),
+    textDim: Color(0xFF726B62),
     success: Color(0xFF34D399),
     danger: Color(0xFFF87171),
-    cardRadius: 10,
-    chipRadius: 8,
+    cardRadius: 16,
+    chipRadius: 12,
+    auraPrimary: Color(0xFFF59E0B),
+    auraSecondary: Color(0xFF2B251F),
+    glassFill: Color(0xAD161310),
+    glassBorder: Color(0x18FFFFFF),
+    glassHighlight: Color(0x26FFFFFF),
   );
 
   static const amberLight = OvpColors(
-    canvas: Color(0xFFF6F1E7),
-    surface1: Color(0xFFFDFBF6),
-    surface2: Color(0xFFEDE5D6),
-    surface3: Color(0xFFE2D8C5),
-    border: Color(0x14000000),
+    canvas: Color(0xFFF5F3EE),
+    surface1: Color(0xFFFFFFFF),
+    surface2: Color(0xFFEBE7DF),
+    surface3: Color(0xFFE0DBD1),
+    border: Color(0x12000000),
     accent: Color(0xFFD97706),
     onAccent: Color(0xFFFFFFFF),
-    accentTint: Color(0x1CD97706),
-    textPrimary: Color(0xFF1E1A14),
-    textMuted: Color(0xFF645A4C),
-    textDim: Color(0xFF948978),
+    accentTint: Color(0x1AD97706),
+    textPrimary: Color(0xFF1D1914),
+    textMuted: Color(0xFF625A4F),
+    textDim: Color(0xFF90887C),
     success: Color(0xFF059669),
     danger: Color(0xFFDC2626),
-    cardRadius: 10,
-    chipRadius: 8,
+    cardRadius: 16,
+    chipRadius: 12,
+    auraPrimary: Color(0xFFD97706),
+    auraSecondary: Color(0xFFE0DBD1),
+    glassFill: Color(0xD6FFFFFF),
+    glassBorder: Color(0x12000000),
+    glassHighlight: Color(0xEBFFFFFF),
   );
 
   static const amethystDark = OvpColors(
-    canvas: Color(0xFF11101A),
-    surface1: Color(0xFF1A1826),
-    surface2: Color(0xFF242134),
-    surface3: Color(0xFF2F2B43),
-    border: Color(0x16FFFFFF),
+    canvas: Color(0xFF0A090F),
+    surface1: Color(0xFF13111B),
+    surface2: Color(0xFF1C1927),
+    surface3: Color(0xFF262235),
+    border: Color(0x12FFFFFF),
     accent: Color(0xFFA855F7),
     onAccent: Color(0xFFFFFFFF),
-    accentTint: Color(0x26A855F7),
-    textPrimary: Color(0xFFF3F0FA),
-    textMuted: Color(0xFFA099B8),
-    textDim: Color(0xFF6E6787),
+    accentTint: Color(0x24A855F7),
+    textPrimary: Color(0xFFF5F3F8),
+    textMuted: Color(0xFFA19CAE),
+    textDim: Color(0xFF6E697A),
     success: Color(0xFF34D399),
     danger: Color(0xFFF87171),
-    cardRadius: 16,
-    chipRadius: 12,
+    cardRadius: 18,
+    chipRadius: 14,
+    auraPrimary: Color(0xFFA855F7),
+    auraSecondary: Color(0xFF272236),
+    glassFill: Color(0xAD13111B),
+    glassBorder: Color(0x18FFFFFF),
+    glassHighlight: Color(0x26FFFFFF),
   );
 
   static const amethystLight = OvpColors(
-    canvas: Color(0xFFF3F1F9),
-    surface1: Color(0xFFFCFBFD),
-    surface2: Color(0xFFE9E4F4),
-    surface3: Color(0xFFDDD6EC),
-    border: Color(0x14000000),
+    canvas: Color(0xFFF3F2F7),
+    surface1: Color(0xFFFFFFFF),
+    surface2: Color(0xFFE8E6F0),
+    surface3: Color(0xFFDCDAE8),
+    border: Color(0x12000000),
     accent: Color(0xFF7C3AED),
     onAccent: Color(0xFFFFFFFF),
-    accentTint: Color(0x1C7C3AED),
-    textPrimary: Color(0xFF191624),
-    textMuted: Color(0xFF5D5673),
-    textDim: Color(0xFF8C84A3),
+    accentTint: Color(0x1A7C3AED),
+    textPrimary: Color(0xFF181521),
+    textMuted: Color(0xFF5D576E),
+    textDim: Color(0xFF8A849B),
     success: Color(0xFF059669),
     danger: Color(0xFFDC2626),
-    cardRadius: 16,
-    chipRadius: 12,
+    cardRadius: 18,
+    chipRadius: 14,
+    auraPrimary: Color(0xFF7C3AED),
+    auraSecondary: Color(0xFFDCDAE8),
+    glassFill: Color(0xD6FFFFFF),
+    glassBorder: Color(0x12000000),
+    glassHighlight: Color(0xEBFFFFFF),
   );
 
   static const dark = obsidianDark;
@@ -273,6 +333,11 @@ class OvpColors extends ThemeExtension<OvpColors> {
     Color? danger,
     double? cardRadius,
     double? chipRadius,
+    Color? auraPrimary,
+    Color? auraSecondary,
+    Color? glassFill,
+    Color? glassBorder,
+    Color? glassHighlight,
   }) {
     return OvpColors(
       canvas: canvas ?? this.canvas,
@@ -290,6 +355,11 @@ class OvpColors extends ThemeExtension<OvpColors> {
       danger: danger ?? this.danger,
       cardRadius: cardRadius ?? this.cardRadius,
       chipRadius: chipRadius ?? this.chipRadius,
+      auraPrimary: auraPrimary ?? this.auraPrimary,
+      auraSecondary: auraSecondary ?? this.auraSecondary,
+      glassFill: glassFill ?? this.glassFill,
+      glassBorder: glassBorder ?? this.glassBorder,
+      glassHighlight: glassHighlight ?? this.glassHighlight,
     );
   }
 
@@ -312,6 +382,11 @@ class OvpColors extends ThemeExtension<OvpColors> {
       danger: Color.lerp(danger, other.danger, t)!,
       cardRadius: lerpDouble(cardRadius, other.cardRadius, t)!,
       chipRadius: lerpDouble(chipRadius, other.chipRadius, t)!,
+      auraPrimary: Color.lerp(auraPrimary, other.auraPrimary, t)!,
+      auraSecondary: Color.lerp(auraSecondary, other.auraSecondary, t)!,
+      glassFill: Color.lerp(glassFill, other.glassFill, t)!,
+      glassBorder: Color.lerp(glassBorder, other.glassBorder, t)!,
+      glassHighlight: Color.lerp(glassHighlight, other.glassHighlight, t)!,
     );
   }
 }
@@ -323,7 +398,7 @@ class OvpTheme {
     UiStyleMeta(
       style: UiStyle.obsidian,
       name: '曜石影院',
-      tagline: '深邃黑曜 · 冰蓝',
+      tagline: '极黑影院 · 香槟金',
     ),
     UiStyleMeta(
       style: UiStyle.crimson,
@@ -402,7 +477,8 @@ class OvpTheme {
       scaffoldBackgroundColor: c.canvas,
       extensions: [c],
       appBarTheme: AppBarTheme(
-        backgroundColor: c.canvas,
+        backgroundColor: Colors.transparent,
+        surfaceTintColor: Colors.transparent,
         foregroundColor: c.textPrimary,
         systemOverlayStyle: overlayStyleFor(brightness),
         elevation: 0,
@@ -411,17 +487,17 @@ class OvpTheme {
         titleTextStyle: TextStyle(
           color: c.textPrimary,
           fontSize: 18,
-          fontWeight: FontWeight.w600,
-          letterSpacing: -0.2,
+          fontWeight: FontWeight.w700,
+          letterSpacing: -0.3,
         ),
       ),
       cardTheme: CardThemeData(
         elevation: 0,
-        color: c.surface1,
+        color: c.glassFill,
         surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(c.cardRadius),
-          side: BorderSide(color: c.border, width: 0.8),
+          side: BorderSide(color: c.glassBorder, width: 0.9),
         ),
       ),
       chipTheme: ChipThemeData(
@@ -457,23 +533,23 @@ class OvpTheme {
         filled: true,
         fillColor: c.surface2,
         isDense: true,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         hintStyle: TextStyle(color: c.textDim, fontSize: 13.5),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
-          borderSide: BorderSide(color: c.border),
+          borderRadius: BorderRadius.circular(26),
+          borderSide: BorderSide.none,
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
-          borderSide: BorderSide(color: c.border),
+          borderRadius: BorderRadius.circular(26),
+          borderSide: BorderSide.none,
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
-          borderSide: BorderSide(color: c.accent, width: 1.2),
+          borderRadius: BorderRadius.circular(26),
+          borderSide: BorderSide(color: c.accent.withAlpha(140), width: 1.1),
         ),
       ),
       tabBarTheme: TabBarThemeData(
-        dividerColor: c.border,
+        dividerColor: c.glassBorder,
         dividerHeight: 0.8,
         indicatorColor: c.accent,
         indicatorSize: TabBarIndicatorSize.label,
@@ -489,8 +565,8 @@ class OvpTheme {
         backgroundColor: c.surface1,
         surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-          side: BorderSide(color: c.border),
+          borderRadius: BorderRadius.circular(22),
+          side: BorderSide(color: c.glassBorder),
         ),
       ),
       bottomSheetTheme: BottomSheetThemeData(
@@ -498,47 +574,43 @@ class OvpTheme {
         surfaceTintColor: Colors.transparent,
         showDragHandle: true,
         shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(18)),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
         ),
       ),
-      dividerTheme: DividerThemeData(color: c.border, thickness: 0.7),
+      dividerTheme: DividerThemeData(color: c.glassBorder, thickness: 0.7),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(10),
-          ),
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-          textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+          shape: const StadiumBorder(),
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 11),
+          textStyle: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           foregroundColor: c.textPrimary,
-          side: BorderSide(color: c.border, width: 1),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(10),
-          ),
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-          textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500),
+          side: BorderSide(color: c.glassBorder, width: 0.9),
+          shape: const StadiumBorder(),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+          textStyle: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600),
         ),
       ),
       segmentedButtonTheme: SegmentedButtonThemeData(
         style: SegmentedButton.styleFrom(
-          backgroundColor: c.surface2,
+          backgroundColor: c.glassFill,
           selectedBackgroundColor: c.accentTint,
           selectedForegroundColor: c.accent,
           foregroundColor: c.textMuted,
-          side: BorderSide(color: c.border),
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+          side: BorderSide(color: c.glassBorder),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
           visualDensity: VisualDensity.compact,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(12),
           ),
           textStyle: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600),
         ),
       ),
       navigationRailTheme: NavigationRailThemeData(
-        backgroundColor: c.canvas,
+        backgroundColor: Colors.transparent,
         indicatorColor: c.accentTint,
         selectedIconTheme: IconThemeData(color: c.accent),
         unselectedIconTheme: IconThemeData(color: c.textMuted),
@@ -556,12 +628,15 @@ class OvpTheme {
         behavior: SnackBarBehavior.floating,
         backgroundColor: c.surface3,
         contentTextStyle: TextStyle(color: c.textPrimary, fontSize: 13),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: BorderSide(color: c.glassBorder, width: 0.8),
+        ),
       ),
       listTileTheme: ListTileThemeData(
         iconColor: c.textMuted,
         textColor: c.textPrimary,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       ),
       expansionTileTheme: ExpansionTileThemeData(
         iconColor: c.textMuted,
@@ -573,8 +648,8 @@ class OvpTheme {
         color: c.surface2,
         surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-          side: BorderSide(color: c.border),
+          borderRadius: BorderRadius.circular(16),
+          side: BorderSide(color: c.glassBorder),
         ),
       ),
     );
@@ -587,15 +662,113 @@ List<BoxShadow> ovpSoftShadow(BuildContext context, {bool strong = false}) {
   return [
     BoxShadow(
       color: Colors.black.withAlpha(
-        isDark ? (strong ? 110 : 72) : (strong ? 26 : 14),
+        isDark ? (strong ? 132 : 84) : (strong ? 28 : 14),
       ),
-      blurRadius: strong ? 22 : 14,
-      offset: Offset(0, strong ? 8 : 5),
+      blurRadius: strong ? 28 : 16,
+      offset: Offset(0, strong ? 10 : 6),
     ),
   ];
 }
 
-/// Paints a soft luminous ambient glow over the top 220px of a screen without
+/// Bottom scroll clearance so content scrolls cleanly behind the floating mobile dock.
+double ovpFloatingNavBottomPadding(
+  BuildContext context, {
+  required bool isTv,
+}) {
+  if (isTv || MediaQuery.sizeOf(context).width >= 900) return 24.0;
+  return 96.0 + MediaQuery.paddingOf(context).bottom;
+}
+
+/// Reusable Lumina Glass surface container.
+///
+/// Enable [useBlur] only on fixed/floating chrome (nav bars, floating player
+/// capsules, modal sheets) — keep it `false` inside scrolling poster grids and
+/// TV mode to maintain steady 60/120fps.
+class LuminaGlassBox extends StatelessWidget {
+  const LuminaGlassBox({
+    super.key,
+    required this.child,
+    this.borderRadius = 18.0,
+    this.customBorderRadius,
+    this.padding,
+    this.margin,
+    this.blurSigma = 16.0,
+    this.useBlur = false,
+    this.tintColor,
+    this.borderColor,
+    this.borderWidth = 0.8,
+    this.shadows,
+    this.width,
+    this.height,
+  });
+
+  final Widget child;
+  final double borderRadius;
+  final BorderRadius? customBorderRadius;
+  final EdgeInsetsGeometry? padding;
+  final EdgeInsetsGeometry? margin;
+  final double blurSigma;
+  final bool useBlur;
+  final Color? tintColor;
+  final Color? borderColor;
+  final double borderWidth;
+  final List<BoxShadow>? shadows;
+  final double? width;
+  final double? height;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = OvpColors.of(context);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final br = customBorderRadius ?? BorderRadius.circular(borderRadius);
+    final baseFill = tintColor ?? c.glassFill;
+    final topSheen = Color.alphaBlend(
+      Colors.white.withAlpha(isDark ? 12 : 48),
+      baseFill,
+    );
+    final inner = DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: br,
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [topSheen, baseFill],
+        ),
+        border: Border.all(
+          color: borderColor ?? c.glassBorder,
+          width: borderWidth,
+        ),
+      ),
+      child: padding != null ? Padding(padding: padding!, child: child) : child,
+    );
+
+    final clipped = ClipRRect(
+      borderRadius: br,
+      child: useBlur && blurSigma > 0
+          ? BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: blurSigma, sigmaY: blurSigma),
+              child: inner,
+            )
+          : inner,
+    );
+
+    if (margin == null && shadows == null && width == null && height == null) {
+      return clipped;
+    }
+    return Container(
+      width: width,
+      height: height,
+      margin: margin,
+      decoration: BoxDecoration(
+        borderRadius: br,
+        boxShadow: shadows,
+      ),
+      child: clipped,
+    );
+  }
+}
+
+/// Paints a deep multi-point cinema aurora gradient behind a screen without
 /// reducing text contrast.
 class LuminousAuraBackdrop extends StatelessWidget {
   const LuminousAuraBackdrop({
@@ -611,29 +784,24 @@ class LuminousAuraBackdrop extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = OvpColors.of(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final topInset = safeTop ? MediaQuery.paddingOf(context).top : 0.0;
     return ColoredBox(
       color: c.canvas,
       child: Stack(
         fit: StackFit.expand,
         children: [
-          Positioned(
-            top: 0,
-            left: 0,
-            right: 0,
-            height: 220 + topInset,
-            child: IgnorePointer(
-              child: RepaintBoundary(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: RadialGradient(
-                      center: const Alignment(0, -1.05),
-                      radius: 1.35,
-                      colors: [
-                        c.accent.withAlpha(isDark ? 34 : 22),
-                        Colors.transparent,
-                      ],
-                    ),
+          IgnorePointer(
+            child: RepaintBoundary(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: RadialGradient(
+                    center: const Alignment(0, -1.2),
+                    radius: 1.25,
+                    colors: [
+                      isDark
+                          ? c.auraPrimary.withAlpha(22)
+                          : Colors.white.withAlpha(180),
+                      Colors.transparent,
+                    ],
                   ),
                 ),
               ),
@@ -655,7 +823,7 @@ class LuminousAuraBackdrop extends StatelessWidget {
   }
 }
 
-/// Consistent section header with a slim vertical accent bar and optional pill.
+/// Clean editorial cinema section header (Apple TV+ / Infuse style).
 class LuminousSectionHeader extends StatelessWidget {
   const LuminousSectionHeader({
     super.key,
@@ -672,46 +840,32 @@ class LuminousSectionHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = OvpColors.of(context);
     return Row(
+      crossAxisAlignment: CrossAxisAlignment.baseline,
+      textBaseline: TextBaseline.alphabetic,
       children: [
-        Container(
-          width: 3.5,
-          height: 15,
-          decoration: BoxDecoration(
-            color: c.accent,
-            borderRadius: BorderRadius.circular(2),
-          ),
-        ),
-        const SizedBox(width: 8),
         Expanded(
           child: Text(
             title,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w700,
-              letterSpacing: -0.2,
+              fontSize: 18,
+              fontWeight: FontWeight.w800,
+              letterSpacing: -0.4,
               color: c.textPrimary,
             ),
           ),
         ),
         if (badge != null && badge!.trim().isNotEmpty) ...[
           const SizedBox(width: 8),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-            decoration: BoxDecoration(
-              color: c.surface2,
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Text(
-              badge!.trim(),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontSize: 11,
-                fontWeight: FontWeight.w500,
-                color: c.textMuted,
-              ),
+          Text(
+            badge!.trim(),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w500,
+              color: c.textDim,
             ),
           ),
         ],

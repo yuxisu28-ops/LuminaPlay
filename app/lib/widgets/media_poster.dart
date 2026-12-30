@@ -251,79 +251,82 @@ class MediaPosterCard extends StatelessWidget {
 
     return RepaintBoundary(
       child: OvpFocusable(
-      onSelect: onTap,
-      onLongSelect: onLongPress,
-      borderRadius: cardR,
-      focusScale: 1.04,
-      semanticLabel: title,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(cardR),
-          boxShadow: ovpSoftShadow(context),
-        ),
-        child: Material(
-          color: c.surface1,
-          clipBehavior: Clip.antiAlias,
-          shape: RoundedRectangleBorder(
+        onSelect: onTap,
+        onLongSelect: onLongPress,
+        borderRadius: cardR,
+        focusScale: 1.04,
+        semanticLabel: title,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(cardR),
-            side: BorderSide(color: c.border, width: 0.8),
+            boxShadow: ovpSoftShadow(context),
           ),
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              final hasBoundedHeight = constraints.hasBoundedHeight;
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize:
-                    hasBoundedHeight ? MainAxisSize.max : MainAxisSize.min,
-                children: [
-                  if (hasBoundedHeight)
-                    Expanded(
-                      child: SizedBox(width: double.infinity, child: artwork),
-                    )
-                  else
-                    AspectRatio(aspectRatio: aspectRatio, child: artwork),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(9, 8, 9, 9),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          title,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 12.5,
-                            fontWeight: FontWeight.w600,
-                            height: 1.25,
-                            color: c.textPrimary,
-                          ),
-                        ),
-                        if (subtitle != null &&
-                            subtitle!.trim().isNotEmpty) ...[
-                          const SizedBox(height: 3),
+          child: Material(
+            color: c.surface1,
+            clipBehavior: Clip.antiAlias,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(cardR),
+              side: BorderSide(color: c.border, width: 0.8),
+            ),
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final hasBoundedHeight = constraints.hasBoundedHeight;
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize:
+                      hasBoundedHeight ? MainAxisSize.max : MainAxisSize.min,
+                  children: [
+                    if (hasBoundedHeight)
+                      Expanded(
+                        child: SizedBox(width: double.infinity, child: artwork),
+                      )
+                    else
+                      AspectRatio(aspectRatio: aspectRatio, child: artwork),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(9, 8, 9, 9),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
                           Text(
-                            subtitle!.trim(),
-                            maxLines: 1,
+                            title,
+                            maxLines: 2,
                             overflow: TextOverflow.ellipsis,
-                            style: TextStyle(fontSize: 10.5, color: c.textMuted),
+                            style: TextStyle(
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w600,
+                              height: 1.25,
+                              color: c.textPrimary,
+                            ),
                           ),
+                          if (subtitle != null &&
+                              subtitle!.trim().isNotEmpty) ...[
+                            const SizedBox(height: 3),
+                            Text(
+                              subtitle!.trim(),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 10.5,
+                                color: c.textMuted,
+                              ),
+                            ),
+                          ],
                         ],
-                      ],
+                      ),
                     ),
-                  ),
-                ],
-              );
-            },
+                  ],
+                );
+              },
+            ),
           ),
         ),
       ),
-    ),
     );
   }
 }
 
-/// Spotlight hero banner used at the top of the catalog page.
+/// Cinema spotlight hero banner used at the top of the catalog page.
 class FeaturedHeroCard extends StatelessWidget {
   const FeaturedHeroCard({
     super.key,
@@ -333,6 +336,7 @@ class FeaturedHeroCard extends StatelessWidget {
     this.badge,
     this.sourceLabel,
     this.height = 204,
+    this.fullBleed = false,
     this.onTap,
   });
 
@@ -342,6 +346,7 @@ class FeaturedHeroCard extends StatelessWidget {
   final String? badge;
   final String? sourceLabel;
   final double height;
+  final bool fullBleed;
   final VoidCallback? onTap;
 
   @override
@@ -531,7 +536,7 @@ class FeaturedHeroCard extends StatelessWidget {
   }
 }
 
-/// Compact horizontal resume-watching card for recent playback history.
+/// 16:9 widescreen cinema "Up Next" card for recent playback history.
 class ResumeWatchCard extends StatelessWidget {
   const ResumeWatchCard({
     super.key,
@@ -551,106 +556,128 @@ class ResumeWatchCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = OvpColors.of(context);
-    final cardR = c.cardRadius.clamp(10.0, 18.0);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    const stillR = 12.0;
     return OvpFocusable(
       onSelect: onTap,
-      borderRadius: cardR,
+      borderRadius: stillR,
       focusScale: 1.03,
       semanticLabel: title,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(cardR),
-          boxShadow: ovpSoftShadow(context),
-        ),
+      child: SizedBox(
+        width: 208,
         child: Material(
-          color: c.surface1,
-          clipBehavior: Clip.antiAlias,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(cardR),
-            side: BorderSide(color: c.border, width: 0.8),
-          ),
-          child: SizedBox(
-            width: 236,
-            child: Padding(
-              padding: const EdgeInsets.all(8),
-              child: Row(
-                children: [
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(8),
+          color: Colors.transparent,
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(stillR),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(stillR),
+                    boxShadow: ovpSoftShadow(context),
+                  ),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(stillR),
                     child: SizedBox(
-                      width: 66,
-                      height: 88,
+                      width: 208,
+                      height: 114,
                       child: Stack(
                         fit: StackFit.expand,
                         children: [
                           MediaPosterImage(
                             url: url,
                             title: title,
-                            cacheWidth: 180,
+                            fit: BoxFit.cover,
+                            cacheWidth: 420,
+                          ),
+                          const DecoratedBox(
+                            decoration: BoxDecoration(
+                              gradient: LinearGradient(
+                                begin: Alignment.topCenter,
+                                end: Alignment.bottomCenter,
+                                stops: [0.45, 1.0],
+                                colors: [
+                                  Colors.transparent,
+                                  Color(0xAA000000),
+                                ],
+                              ),
+                            ),
+                          ),
+                          IgnorePointer(
+                            child: DecoratedBox(
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(stillR),
+                                border: Border.all(
+                                  color: Colors.white.withAlpha(
+                                    isDark ? 22 : 30,
+                                  ),
+                                  width: 0.6,
+                                ),
+                              ),
+                            ),
                           ),
                           Center(
                             child: Container(
-                              width: 28,
-                              height: 28,
+                              width: 34,
+                              height: 34,
                               decoration: BoxDecoration(
-                                color: Colors.black.withAlpha(155),
+                                color: Colors.black.withAlpha(135),
                                 shape: BoxShape.circle,
                                 border: Border.all(
-                                  color: Colors.white38,
+                                  color: Colors.white.withAlpha(90),
                                   width: 0.8,
                                 ),
                               ),
                               child: const Icon(
                                 Icons.play_arrow_rounded,
-                                size: 17,
+                                size: 20,
                                 color: Colors.white,
                               ),
+                            ),
+                          ),
+                          Positioned(
+                            left: 0,
+                            right: 0,
+                            bottom: 0,
+                            child: LinearProgressIndicator(
+                              value: progress.clamp(0.0, 1.0),
+                              minHeight: 3,
+                              backgroundColor: Colors.white24,
+                              valueColor:
+                                  AlwaysStoppedAnimation<Color>(c.accent),
                             ),
                           ),
                         ],
                       ),
                     ),
                   ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text(
-                          title,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
-                            height: 1.25,
-                            color: c.textPrimary,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          subtitle,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(fontSize: 11, color: c.textMuted),
-                        ),
-                        const SizedBox(height: 6),
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(3),
-                          child: LinearProgressIndicator(
-                            value: progress.clamp(0.0, 1.0),
-                            minHeight: 3,
-                            backgroundColor: c.surface3,
-                            valueColor:
-                                AlwaysStoppedAnimation<Color>(c.accent),
-                          ),
-                        ),
-                      ],
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(2, 7, 2, 0),
+                  child: Text(
+                    title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: c.textPrimary,
                     ),
                   ),
-                ],
-              ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(2, 2, 2, 0),
+                  child: Text(
+                    subtitle,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: 11, color: c.textMuted),
+                  ),
+                ),
+              ],
             ),
           ),
         ),

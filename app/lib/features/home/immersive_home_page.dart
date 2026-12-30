@@ -35,6 +35,7 @@ class ImmersiveHomePage extends StatefulWidget {
     this.onOpenSearch,
     this.adapterBuilder,
     this.active = true,
+    this.bottomOverlayPadding = 0.0,
   });
 
   final OvpAppState state;
@@ -51,6 +52,7 @@ class ImmersiveHomePage extends StatefulWidget {
   final VoidCallback? onOpenSearch;
   final VideoPlayerAdapter Function()? adapterBuilder;
   final bool active;
+  final double bottomOverlayPadding;
 
   @override
   State<ImmersiveHomePage> createState() => _ImmersiveHomePageState();
@@ -1085,10 +1087,8 @@ class _ImmersiveHomePageState extends State<ImmersiveHomePage>
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: const Color(0xFF151821),
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
+      showDragHandle: false,
+      backgroundColor: Colors.transparent,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setLocal) {
           final activePl = playlists
@@ -1101,35 +1101,58 @@ class _ImmersiveHomePageState extends State<ImmersiveHomePage>
           final totalPages = (eps.length / 50).ceil();
           final safePage = totalPages == 0 ? 0 : page.clamp(0, totalPages - 1);
           final paged = eps.skip(safePage * 50).take(50).toList();
-          return SafeArea(
-            child: ConstrainedBox(
-              constraints: BoxConstraints(
-                maxHeight: MediaQuery.sizeOf(ctx).height * 0.65,
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 14, 8, 6),
-                    child: Row(
-                      children: [
-                        Text(
-                          '选集（共 ${eps.length} 集）',
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 16,
-                            fontWeight: FontWeight.w700,
-                          ),
+          return LuminaGlassBox(
+            useBlur: true,
+            blurSigma: 24,
+            customBorderRadius: const BorderRadius.vertical(
+              top: Radius.circular(28),
+            ),
+            tintColor: const Color(0x88101626),
+            borderColor: Colors.white.withAlpha(58),
+            child: SafeArea(
+              top: false,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxHeight: MediaQuery.sizeOf(ctx).height * 0.65,
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const SizedBox(height: 10),
+                    Center(
+                      child: Container(
+                        width: 36,
+                        height: 4,
+                        decoration: BoxDecoration(
+                          color: Colors.white30,
+                          borderRadius: BorderRadius.circular(2),
                         ),
-                        const Spacer(),
-                        IconButton(
-                          onPressed: () => Navigator.pop(ctx),
-                          icon: const Icon(Icons.close, color: Colors.white70),
-                        ),
-                      ],
+                      ),
                     ),
-                  ),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 10, 8, 6),
+                      child: Row(
+                        children: [
+                          Text(
+                            '选集（共 ${eps.length} 集）',
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 16,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          const Spacer(),
+                          IconButton(
+                            onPressed: () => Navigator.pop(ctx),
+                            icon: const Icon(
+                              Icons.close,
+                              color: Colors.white70,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                   if (playlists.length > 1)
                     SingleChildScrollView(
                       scrollDirection: Axis.horizontal,
@@ -1221,6 +1244,7 @@ class _ImmersiveHomePageState extends State<ImmersiveHomePage>
                 ],
               ),
             ),
+            ),
           );
         },
       ),
@@ -1229,54 +1253,88 @@ class _ImmersiveHomePageState extends State<ImmersiveHomePage>
 
   @override
   Widget build(BuildContext context) {
+    final c = OvpColors.of(context);
     final sources = _selectedHomeSources;
     if (sources.isEmpty) {
-      return ColoredBox(
-        color: Colors.black,
-        child: SafeArea(
-          bottom: false,
-          child: Center(
+      final isDark = Theme.of(context).brightness == Brightness.dark;
+      return LuminousAuraBackdrop(
+        safeTop: true,
+        child: Center(
           child: Padding(
-            padding: const EdgeInsets.all(24),
+            padding: EdgeInsets.fromLTRB(
+              32,
+              24,
+              32,
+              24 + widget.bottomOverlayPadding,
+            ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(
-                  Icons.play_circle_outline,
-                  size: 64,
-                  color: Colors.white54,
+                Icon(
+                  Icons.local_movies_outlined,
+                  size: 56,
+                  color: c.accent,
                 ),
-                const SizedBox(height: 16),
-                const Text(
+                const SizedBox(height: 20),
+                Text(
                   '未选择首页播放片源',
-                  style: TextStyle(color: Colors.white, fontSize: 18),
+                  style: TextStyle(
+                    color: c.textPrimary,
+                    fontSize: 21,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: -0.4,
+                  ),
                 ),
-                const SizedBox(height: 8),
-                const Text(
+                const SizedBox(height: 10),
+                Text(
                   '在插件中心导入插件后，前往「设置 → 首页播放片源」勾选想要随机播放的来源。',
                   textAlign: TextAlign.center,
-                  style: TextStyle(color: Colors.white60),
+                  style: TextStyle(
+                    color: c.textMuted,
+                    fontSize: 13.5,
+                    height: 1.55,
+                  ),
                 ),
-                const SizedBox(height: 18),
+                const SizedBox(height: 26),
                 Wrap(
                   spacing: 12,
+                  runSpacing: 10,
+                  alignment: WrapAlignment.center,
                   children: [
                     OvpFocusable(
-                      borderRadius: 10,
+                      borderRadius: 24,
                       focusScale: 1.05,
                       tapToSelect: false,
                       onSelect: widget.onOpenPlugins,
                       child: FilledButton(
+                        style: FilledButton.styleFrom(
+                          backgroundColor: isDark
+                              ? Colors.white
+                              : c.textPrimary,
+                          foregroundColor: isDark
+                              ? Colors.black87
+                              : Colors.white,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 24,
+                            vertical: 12,
+                          ),
+                        ),
                         onPressed: widget.onOpenPlugins,
                         child: const Text('管理插件'),
                       ),
                     ),
                     OvpFocusable(
-                      borderRadius: 10,
+                      borderRadius: 24,
                       focusScale: 1.05,
                       tapToSelect: false,
                       onSelect: widget.onOpenSettings,
                       child: OutlinedButton(
+                        style: OutlinedButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 20,
+                            vertical: 12,
+                          ),
+                        ),
                         onPressed: widget.onOpenSettings,
                         child: const Text('选择首页片源'),
                       ),
@@ -1286,7 +1344,6 @@ class _ImmersiveHomePageState extends State<ImmersiveHomePage>
               ],
             ),
           ),
-        ),
         ),
       );
     }
@@ -1440,11 +1497,11 @@ class _ImmersiveHomePageState extends State<ImmersiveHomePage>
                       width: railCircle,
                       height: railCircle,
                       decoration: BoxDecoration(
-                        color: Colors.black.withAlpha(110),
+                        color: const Color(0x66101218),
                         shape: BoxShape.circle,
                         border: Border.all(
                           color: Colors.white.withAlpha(36),
-                          width: 0.7,
+                          width: 0.8,
                         ),
                       ),
                       child: Icon(
@@ -1510,7 +1567,7 @@ class _ImmersiveHomePageState extends State<ImmersiveHomePage>
                 RepaintBoundary(
                   child: buildAdapterVideoWidget(_adapter!, fit: _videoFit),
                 ),
-              // 2. Subtle dark scrim for text legibility (hidden in clean mode)
+              // 2. Silky deep theater dissolve for crisp editorial text
               if (!_cleanMode)
                 const IgnorePointer(
                   child: DecoratedBox(
@@ -1519,12 +1576,13 @@ class _ImmersiveHomePageState extends State<ImmersiveHomePage>
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
                         colors: [
-                          Colors.black38,
+                          Colors.black45,
                           Colors.transparent,
                           Colors.transparent,
-                          Color(0xDC080B0F),
+                          Color(0xB808090C),
+                          Color(0xFA08090C),
                         ],
-                        stops: [0.0, 0.22, 0.54, 1.0],
+                        stops: [0.0, 0.20, 0.52, 0.80, 1.0],
                       ),
                     ),
                   ),
@@ -1771,7 +1829,7 @@ class _ImmersiveHomePageState extends State<ImmersiveHomePage>
                 ),
               // 7. Chrome overlays (hidden in clean mode)
               if (!_cleanMode) ...[
-                // Top "为你推荐" header + search button
+                // Top "为你推荐" floating frosted glass capsule + glass search orb
                 Positioned(
                   top: 0,
                   left: 0,
@@ -1779,46 +1837,80 @@ class _ImmersiveHomePageState extends State<ImmersiveHomePage>
                   child: SafeArea(
                     bottom: false,
                     child: Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 8, 10, 4),
+                      padding: const EdgeInsets.fromLTRB(14, 8, 12, 4),
                       child: Row(
                         children: [
-                          const Text(
-                            '为你推荐',
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 15.5,
-                              fontWeight: FontWeight.w700,
-                              shadows: [
-                                Shadow(color: Colors.black54, blurRadius: 6),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Container(
+                          LuminaGlassBox(
+                            useBlur: true,
+                            blurSigma: 20,
+                            borderRadius: 24,
+                            tintColor: const Color(0x73101218),
+                            borderColor: Colors.white.withAlpha(34),
                             padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 2,
+                              horizontal: 14,
+                              vertical: 7,
                             ),
-                            decoration: BoxDecoration(
-                              color: Colors.white.withAlpha(38),
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                            child: Text(
-                              entry.pluginName,
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 11,
-                              ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Container(
+                                  width: 6,
+                                  height: 6,
+                                  decoration: BoxDecoration(
+                                    color: c.accent,
+                                    shape: BoxShape.circle,
+                                  ),
+                                ),
+                                const SizedBox(width: 7),
+                                const Text(
+                                  '为你推荐',
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 14.5,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 8,
+                                    vertical: 2,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: Colors.white.withAlpha(32),
+                                    borderRadius: BorderRadius.circular(10),
+                                  ),
+                                  child: Text(
+                                    entry.pluginName,
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 10.5,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
                           const Spacer(),
                           if (widget.onOpenSearch != null)
-                            IconButton(
-                              tooltip: '搜索',
-                              onPressed: widget.onOpenSearch,
-                              icon: const Icon(
-                                Icons.search_rounded,
-                                color: Colors.white,
+                            LuminaGlassBox(
+                              useBlur: true,
+                              blurSigma: 20,
+                              borderRadius: 20,
+                              width: 40,
+                              height: 40,
+                              tintColor: const Color(0x73101218),
+                              borderColor: Colors.white.withAlpha(34),
+                              child: IconButton(
+                                tooltip: '搜索',
+                                padding: EdgeInsets.zero,
+                                onPressed: widget.onOpenSearch,
+                                icon: const Icon(
+                                  Icons.search_rounded,
+                                  color: Colors.white,
+                                  size: 20,
+                                ),
                               ),
                             ),
                         ],
@@ -1829,7 +1921,7 @@ class _ImmersiveHomePageState extends State<ImmersiveHomePage>
                 // Right-side vertical labeled actions
                 Positioned(
                   right: 8,
-                  bottom: compactRail ? 84 : 100,
+                  bottom: (compactRail ? 84 : 100) + widget.bottomOverlayPadding,
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
@@ -1899,11 +1991,11 @@ class _ImmersiveHomePageState extends State<ImmersiveHomePage>
                                 width: railCircle,
                                 height: railCircle,
                                 decoration: BoxDecoration(
-                                  color: Colors.black.withAlpha(110),
+                                  color: const Color(0x66101218),
                                   shape: BoxShape.circle,
                                   border: Border.all(
                                     color: Colors.white.withAlpha(36),
-                                    width: 0.7,
+                                    width: 0.8,
                                   ),
                                 ),
                                 alignment: Alignment.center,
@@ -2011,11 +2103,11 @@ class _ImmersiveHomePageState extends State<ImmersiveHomePage>
                       ),
                     ),
                   ),
-                // Bottom metadata + "观看完整作品" CTA bar
+                // Theatrical metadata + crisp white pill floating directly on dissolve
                 Positioned(
-                  left: 16,
+                  left: 18,
                   right: isDesktop ? 144 : 78,
-                  bottom: 44,
+                  bottom: 46 + widget.bottomOverlayPadding,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisSize: MainAxisSize.min,
@@ -2049,8 +2141,17 @@ class _ImmersiveHomePageState extends State<ImmersiveHomePage>
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
                           color: Colors.white,
-                          fontSize: 17,
-                          fontWeight: FontWeight.w700,
+                          fontSize: 22,
+                          fontWeight: FontWeight.w800,
+                          height: 1.15,
+                          letterSpacing: -0.4,
+                          shadows: [
+                            Shadow(
+                              color: Colors.black54,
+                              blurRadius: 12,
+                              offset: Offset(0, 2),
+                            ),
+                          ],
                         ),
                       ),
                       const SizedBox(height: 4),
@@ -2116,51 +2217,56 @@ class _ImmersiveHomePageState extends State<ImmersiveHomePage>
                         ),
                       ),
                       const SizedBox(height: 10),
-                      Material(
-                        color: Colors.white.withAlpha(32),
-                        borderRadius: BorderRadius.circular(14),
-                        child: InkWell(
-                          onTap: openDetail,
-                          borderRadius: BorderRadius.circular(14),
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 8,
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                const Icon(
-                                  Icons.play_arrow_rounded,
-                                  color: Colors.white,
-                                  size: 18,
-                                ),
-                                const SizedBox(width: 6),
-                                Flexible(
-                                  child: Text(
-                                    (isActive &&
-                                            _activeEpisodeLabel != null &&
-                                            _activeEpisodeLabel!.isNotEmpty)
-                                        ? '观看完整作品 · $_activeEpisodeLabel'
-                                        : (epCount > 0
-                                            ? '观看完整作品 · 共 $epCount 集'
-                                            : '观看完整作品'),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 13,
-                                      fontWeight: FontWeight.w600,
+                      DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(18),
+                        ),
+                        child: Material(
+                          color: Colors.transparent,
+                          child: InkWell(
+                            onTap: openDetail,
+                            borderRadius: BorderRadius.circular(18),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 14,
+                                vertical: 9,
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  const Icon(
+                                    Icons.play_arrow_rounded,
+                                    color: Colors.black87,
+                                    size: 18,
+                                  ),
+                                  const SizedBox(width: 6),
+                                  Flexible(
+                                    child: Text(
+                                      (isActive &&
+                                              _activeEpisodeLabel != null &&
+                                              _activeEpisodeLabel!.isNotEmpty)
+                                          ? '观看完整作品 · $_activeEpisodeLabel'
+                                          : (epCount > 0
+                                              ? '观看完整作品 · 共 $epCount 集'
+                                              : '观看完整作品'),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                        color: Colors.black87,
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w700,
+                                      ),
                                     ),
                                   ),
-                                ),
-                                const SizedBox(width: 4),
-                                const Icon(
-                                  Icons.chevron_right_rounded,
-                                  color: Colors.white70,
-                                  size: 18,
-                                ),
-                              ],
+                                  const SizedBox(width: 4),
+                                  const Icon(
+                                    Icons.chevron_right_rounded,
+                                    color: Colors.black54,
+                                    size: 18,
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
                         ),
@@ -2175,7 +2281,7 @@ class _ImmersiveHomePageState extends State<ImmersiveHomePage>
                   Positioned(
                     left: 12,
                     right: 12,
-                    bottom: 8,
+                    bottom: 8 + widget.bottomOverlayPadding,
                     child: ValueListenableBuilder<PlayerStateSnapshot>(
                       valueListenable: _progressNotifier,
                       builder: (context, snap, _) {
@@ -2274,14 +2380,15 @@ class _ImmersiveHomePageState extends State<ImmersiveHomePage>
                     bottom: 120,
                     child: IgnorePointer(
                       child: Center(
-                        child: Container(
+                        child: LuminaGlassBox(
+                          useBlur: true,
+                          blurSigma: 14,
+                          borderRadius: 20,
+                          tintColor: const Color(0xA60E1118),
+                          borderColor: Colors.white.withAlpha(40),
                           padding: const EdgeInsets.symmetric(
-                            horizontal: 14,
-                            vertical: 7,
-                          ),
-                          decoration: BoxDecoration(
-                            color: Colors.black87,
-                            borderRadius: BorderRadius.circular(18),
+                            horizontal: 16,
+                            vertical: 8,
                           ),
                           child: Text(
                             '${_fmtDuration(Duration(milliseconds: _scrubValueMs.round()))} / ${_fmtDuration(_playerSnap.duration)}',

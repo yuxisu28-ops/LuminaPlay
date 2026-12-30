@@ -56,8 +56,8 @@ class _SettingsPageState extends State<SettingsPage> {
       color: c.surface1,
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(c.cardRadius),
-        side: BorderSide(color: c.border, width: 0.8),
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(color: c.border, width: 0.6),
       ),
       child: Padding(
         padding: const EdgeInsets.all(14),
@@ -102,20 +102,20 @@ class _SettingsPageState extends State<SettingsPage> {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Container(
-                        width: 24,
-                        height: 24,
+                        width: 26,
+                        height: 26,
                         decoration: BoxDecoration(
                           color: palette.canvas,
                           shape: BoxShape.circle,
                           border: Border.all(
-                            color: palette.border.withAlpha(90),
+                            color: palette.glassBorder,
                             width: 1,
                           ),
                         ),
                         child: Center(
                           child: Container(
-                            width: 11,
-                            height: 11,
+                            width: 12,
+                            height: 12,
                             decoration: BoxDecoration(
                               color: palette.accent,
                               shape: BoxShape.circle,
@@ -444,9 +444,14 @@ class _SettingsPageState extends State<SettingsPage> {
     }
     final playable = s.enabledSources.where((p) => p.isPlayableSource).toList();
 
-    return Scaffold(
-      appBar: AppBar(title: const Text('应用设置')),
-      body: ListView(
+    return LuminousAuraBackdrop(
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        appBar: AppBar(
+          backgroundColor: Colors.transparent,
+          title: const Text('应用设置'),
+        ),
+        body: ListView(
         padding: const EdgeInsets.fromLTRB(14, 4, 14, 28),
         children: [
           _sectionHeader(context, '外观与导航'),
@@ -1006,6 +1011,7 @@ class _SettingsPageState extends State<SettingsPage> {
           ],
         ],
       ),
+    ),
     );
   }
 }

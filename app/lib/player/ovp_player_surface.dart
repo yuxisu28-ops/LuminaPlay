@@ -473,15 +473,16 @@ class _OvpPlayerSurfaceState extends State<OvpPlayerSurface> {
     final tabLabels = const ['选集', '倍速', '线路与画面'];
 
     return Positioned(
-      left: 0,
-      right: 0,
-      bottom: 0,
-      child: Container(
+      left: 12,
+      right: 12,
+      bottom: 12,
+      child: LuminaGlassBox(
+        useBlur: false,
+        borderRadius: 22,
+        tintColor: const Color(0xEB10131C),
+        borderColor: Colors.white.withAlpha(34),
         padding: const EdgeInsets.fromLTRB(20, 14, 20, 18),
-        decoration: BoxDecoration(
-          color: const Color(0xEB101319),
-          border: Border(top: BorderSide(color: c.border, width: 1)),
-        ),
+        shadows: ovpSoftShadow(context, strong: true),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -1015,16 +1016,30 @@ class _OvpPlayerSurfaceState extends State<OvpPlayerSurface> {
               }
               return Positioned(
                 right: 14,
-                bottom: _showControls ? 88 : 18,
+                bottom: _showControls ? 104 : 18,
                 child: OvpFocusRegion(
                   debugLabel: 'player-skip-intro',
-                  child: FilledButton.tonalIcon(
-                    onPressed: () {
-                      widget.adapter.seek(intro.end);
-                      _flashHud('已跳过片头');
-                    },
-                    icon: const Icon(Icons.fast_forward, size: 18),
-                    label: const Text('跳过片头'),
+                  child: LuminaGlassBox(
+                    useBlur: !widget.tvMode,
+                    blurSigma: 14,
+                    borderRadius: 22,
+                    tintColor: const Color(0x9E0E1118),
+                    borderColor: Colors.white.withAlpha(42),
+                    child: TextButton.icon(
+                      style: TextButton.styleFrom(
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 8,
+                        ),
+                      ),
+                      onPressed: () {
+                        widget.adapter.seek(intro.end);
+                        _flashHud('已跳过片头');
+                      },
+                      icon: const Icon(Icons.fast_forward, size: 18),
+                      label: const Text('跳过片头'),
+                    ),
                   ),
                 ),
               );
@@ -1034,22 +1049,28 @@ class _OvpPlayerSurfaceState extends State<OvpPlayerSurface> {
           if (_seeking)
             IgnorePointer(
               child: Center(
-                child: Container(
+                child: LuminaGlassBox(
+                  useBlur: !widget.tvMode,
+                  blurSigma: 14,
+                  borderRadius: 22,
+                  tintColor: _seekCancelled
+                      ? Colors.red.shade900.withAlpha(200)
+                      : const Color(0xA60E1118),
+                  borderColor: Colors.white.withAlpha(40),
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
+                    horizontal: 18,
                     vertical: 10,
-                  ),
-                  decoration: BoxDecoration(
-                    color: _seekCancelled
-                        ? Colors.red.shade900.withAlpha(220)
-                        : Colors.black87,
-                    borderRadius: BorderRadius.circular(20),
                   ),
                   child: Text(
                     _seekCancelled
                         ? '松开取消定位'
                         : '${_fmt(_seekPreviewPos)} / ${_fmt(_state.duration)}',
-                    style: const TextStyle(color: Colors.white, fontSize: 15),
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                      fontFeatures: [FontFeature.tabularFigures()],
+                    ),
                   ),
                 ),
               ),
@@ -1058,18 +1079,23 @@ class _OvpPlayerSurfaceState extends State<OvpPlayerSurface> {
           if (_hudText != null && !_seeking)
             IgnorePointer(
               child: Center(
-                child: Container(
+                child: LuminaGlassBox(
+                  useBlur: !widget.tvMode,
+                  blurSigma: 14,
+                  borderRadius: 20,
+                  tintColor: const Color(0xA60E1118),
+                  borderColor: Colors.white.withAlpha(36),
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
+                    horizontal: 16,
                     vertical: 8,
-                  ),
-                  decoration: BoxDecoration(
-                    color: Colors.black87,
-                    borderRadius: BorderRadius.circular(16),
                   ),
                   child: Text(
                     _hudText!,
-                    style: const TextStyle(color: Colors.white, fontSize: 13),
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w500,
+                    ),
                   ),
                 ),
               ),
@@ -1119,33 +1145,98 @@ class _OvpPlayerSurfaceState extends State<OvpPlayerSurface> {
                       alignment: Alignment.centerLeft,
                       child: Padding(
                         padding: const EdgeInsets.all(16),
-                        child: IconButton.filledTonal(
-                          onPressed: () => setState(() => _locked = false),
-                          icon: const Icon(Icons.lock),
-                          tooltip: '解锁屏幕',
+                        child: LuminaGlassBox(
+                          useBlur: !widget.tvMode,
+                          blurSigma: 14,
+                          borderRadius: 22,
+                          tintColor: const Color(0x9E0E1118),
+                          borderColor: Colors.white.withAlpha(38),
+                          child: IconButton(
+                            onPressed: () => setState(() => _locked = false),
+                            icon: const Icon(Icons.lock, color: Colors.white),
+                            tooltip: '解锁屏幕',
+                          ),
                         ),
                       ),
                     )
                   : Column(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        // Top bar
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 6,
-                          ),
-                          decoration: const BoxDecoration(
-                            gradient: LinearGradient(
-                              begin: Alignment.topCenter,
-                              end: Alignment.bottomCenter,
-                              colors: [Colors.black87, Colors.transparent],
+                        // Floating frosted glass top bar
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
+                          child: LuminaGlassBox(
+                            useBlur: !widget.tvMode,
+                            blurSigma: 22,
+                            borderRadius: 20,
+                            tintColor: const Color(0x880E1016),
+                            borderColor: Colors.white.withAlpha(32),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 4,
                             ),
-                          ),
-                          child: Row(
-                            children: [
-                              if (widget.fullscreen &&
-                                  widget.onBackFullscreen != null)
+                            child: Row(
+                              children: [
+                                if (widget.fullscreen &&
+                                    widget.onBackFullscreen != null)
+                                  IconButton(
+                                    visualDensity: VisualDensity.compact,
+                                    constraints: const BoxConstraints.tightFor(
+                                      width: 34,
+                                      height: 34,
+                                    ),
+                                    padding: EdgeInsets.zero,
+                                    iconSize: 20,
+                                    onPressed: widget.onBackFullscreen,
+                                    icon: const Icon(
+                                      Icons.arrow_back_rounded,
+                                      color: Colors.white,
+                                    ),
+                                    tooltip: '退出全屏',
+                                  ),
+                                Expanded(
+                                  child: Text(
+                                    widget.title ?? '',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ),
+                                if (widget.onOpenSourceSwitch != null)
+                                  IconButton(
+                                    visualDensity: VisualDensity.compact,
+                                    constraints: const BoxConstraints.tightFor(
+                                      width: 34,
+                                      height: 34,
+                                    ),
+                                    padding: EdgeInsets.zero,
+                                    iconSize: 20,
+                                    onPressed: widget.onOpenSourceSwitch,
+                                    icon: const Icon(
+                                      Icons.swap_horiz,
+                                      color: Colors.white,
+                                    ),
+                                    tooltip: '换源',
+                                  ),
+                                if (widget.onRefreshRequested != null)
+                                  IconButton(
+                                    visualDensity: VisualDensity.compact,
+                                    constraints: const BoxConstraints.tightFor(
+                                      width: 34,
+                                      height: 34,
+                                    ),
+                                    padding: EdgeInsets.zero,
+                                    iconSize: 20,
+                                    onPressed: widget.onRefreshRequested,
+                                    icon: const Icon(
+                                      Icons.refresh,
+                                      color: Colors.white,
+                                    ),
+                                    tooltip: '刷新地址',
+                                  ),
                                 IconButton(
                                   visualDensity: VisualDensity.compact,
                                   constraints: const BoxConstraints.tightFor(
@@ -1154,154 +1245,104 @@ class _OvpPlayerSurfaceState extends State<OvpPlayerSurface> {
                                   ),
                                   padding: EdgeInsets.zero,
                                   iconSize: 20,
-                                  onPressed: widget.onBackFullscreen,
+                                  onPressed: () =>
+                                      setState(() => _locked = true),
                                   icon: const Icon(
-                                    Icons.arrow_back_rounded,
+                                    Icons.lock_open,
                                     color: Colors.white,
                                   ),
-                                  tooltip: '退出全屏',
+                                  tooltip: '锁定误触',
                                 ),
-                              Expanded(
-                                child: Text(
-                                  widget.title ?? '',
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                              ),
-                              if (widget.onOpenSourceSwitch != null)
-                                IconButton(
-                                  visualDensity: VisualDensity.compact,
-                                  constraints: const BoxConstraints.tightFor(
-                                    width: 34,
-                                    height: 34,
-                                  ),
-                                  padding: EdgeInsets.zero,
-                                  iconSize: 20,
-                                  onPressed: widget.onOpenSourceSwitch,
-                                  icon: const Icon(
-                                    Icons.swap_horiz,
-                                    color: Colors.white,
-                                  ),
-                                  tooltip: '换源',
-                                ),
-                              if (widget.onRefreshRequested != null)
-                                IconButton(
-                                  visualDensity: VisualDensity.compact,
-                                  constraints: const BoxConstraints.tightFor(
-                                    width: 34,
-                                    height: 34,
-                                  ),
-                                  padding: EdgeInsets.zero,
-                                  iconSize: 20,
-                                  onPressed: widget.onRefreshRequested,
-                                  icon: const Icon(
-                                    Icons.refresh,
-                                    color: Colors.white,
-                                  ),
-                                  tooltip: '刷新地址',
-                                ),
-                              IconButton(
-                                visualDensity: VisualDensity.compact,
-                                constraints: const BoxConstraints.tightFor(
-                                  width: 34,
-                                  height: 34,
-                                ),
-                                padding: EdgeInsets.zero,
-                                iconSize: 20,
-                                onPressed: () => setState(() => _locked = true),
-                                icon: const Icon(
-                                  Icons.lock_open,
-                                  color: Colors.white,
-                                ),
-                                tooltip: '锁定误触',
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
                         ),
-                        // Bottom bar (2 compact rows: seek bar + controls)
-                        Container(
-                          padding: const EdgeInsets.fromLTRB(10, 4, 10, 6),
-                          decoration: const BoxDecoration(
-                            gradient: LinearGradient(
-                              begin: Alignment.bottomCenter,
-                              end: Alignment.topCenter,
-                              colors: [Colors.black87, Colors.transparent],
-                            ),
-                          ),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              ValueListenableBuilder<
-                                ({Duration pos, Duration dur})
-                              >(
-                                valueListenable: _progressNotifier,
-                                builder: (context, progress, _) {
-                                  final liveDur = progress.dur;
-                                  final pos = progress.pos;
-                                  final durMs = liveDur.inMilliseconds
-                                      .clamp(1, 1 << 31);
-                                  final posMs =
-                                      pos.inMilliseconds.clamp(0, durMs);
-                                  return Row(
-                                    children: [
-                                      Text(
-                                        _fmt(pos),
-                                        style: const TextStyle(
-                                          color: Colors.white,
-                                          fontSize: 11.5,
-                                        ),
-                                      ),
-                                      const SizedBox(width: 6),
-                                      Expanded(
-                                        child: SliderTheme(
-                                          data: SliderTheme.of(context)
-                                              .copyWith(
-                                                trackHeight: 2.5,
-                                                activeTrackColor: Theme.of(
-                                                  context,
-                                                ).colorScheme.primary,
-                                                inactiveTrackColor:
-                                                    Colors.white24,
-                                                thumbColor: Colors.white,
-                                                thumbShape:
-                                                    const RoundSliderThumbShape(
-                                                      enabledThumbRadius: 5.5,
-                                                    ),
-                                                overlayShape:
-                                                    const RoundSliderOverlayShape(
-                                                      overlayRadius: 12,
-                                                    ),
-                                              ),
-                                          child: Slider(
-                                            value: posMs.toDouble(),
-                                            max: durMs.toDouble(),
-                                            onChanged: (v) {
-                                              widget.adapter.seek(
-                                                Duration(
-                                                  milliseconds: v.round(),
-                                                ),
-                                              );
-                                              _scheduleAutoHide();
-                                            },
+                        // Floating frosted glass bottom dock (seek bar + controls)
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
+                          child: LuminaGlassBox(
+                            useBlur: !widget.tvMode,
+                            blurSigma: 22,
+                            borderRadius: 20,
+                            tintColor: const Color(0x880E1016),
+                            borderColor: Colors.white.withAlpha(32),
+                            padding: const EdgeInsets.fromLTRB(6, 4, 6, 4),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                ValueListenableBuilder<
+                                  ({Duration pos, Duration dur})
+                                >(
+                                  valueListenable: _progressNotifier,
+                                  builder: (context, progress, _) {
+                                    final liveDur = progress.dur;
+                                    final pos = progress.pos;
+                                    final durMs = liveDur.inMilliseconds
+                                        .clamp(1, 1 << 31);
+                                    final posMs =
+                                        pos.inMilliseconds.clamp(0, durMs);
+                                    return Row(
+                                      children: [
+                                        Text(
+                                          _fmt(pos),
+                                          style: const TextStyle(
+                                            color: Colors.white,
+                                            fontSize: 11.5,
+                                            fontFeatures: [
+                                              FontFeature.tabularFigures(),
+                                            ],
                                           ),
                                         ),
-                                      ),
-                                      const SizedBox(width: 6),
-                                      Text(
-                                        _fmt(liveDur),
-                                        style: const TextStyle(
-                                          color: Colors.white70,
-                                          fontSize: 11.5,
+                                        const SizedBox(width: 6),
+                                        Expanded(
+                                          child: SliderTheme(
+                                            data: SliderTheme.of(context)
+                                                .copyWith(
+                                                  trackHeight: 3.5,
+                                                  activeTrackColor: Theme.of(
+                                                    context,
+                                                  ).colorScheme.primary,
+                                                  inactiveTrackColor:
+                                                      Colors.white24,
+                                                  thumbColor: Colors.white,
+                                                  thumbShape:
+                                                      const RoundSliderThumbShape(
+                                                        enabledThumbRadius: 6.0,
+                                                      ),
+                                                  overlayShape:
+                                                      const RoundSliderOverlayShape(
+                                                        overlayRadius: 13,
+                                                      ),
+                                                ),
+                                            child: Slider(
+                                              value: posMs.toDouble(),
+                                              max: durMs.toDouble(),
+                                              onChanged: (v) {
+                                                widget.adapter.seek(
+                                                  Duration(
+                                                    milliseconds: v.round(),
+                                                  ),
+                                                );
+                                                _scheduleAutoHide();
+                                              },
+                                            ),
+                                          ),
                                         ),
-                                      ),
-                                    ],
-                                  );
-                                },
-                              ),
+                                        const SizedBox(width: 6),
+                                        Text(
+                                          _fmt(liveDur),
+                                          style: const TextStyle(
+                                            color: Colors.white70,
+                                            fontSize: 11.5,
+                                            fontFeatures: [
+                                              FontFeature.tabularFigures(),
+                                            ],
+                                          ),
+                                        ),
+                                      ],
+                                    );
+                                  },
+                                ),
                               OvpFocusRegion(
                                 debugLabel: 'player-controls',
                                 child: LayoutBuilder(
@@ -1632,14 +1673,14 @@ class _OvpPlayerSurfaceState extends State<OvpPlayerSurface> {
                                           },
                                           child: Padding(
                                             padding: const EdgeInsets.symmetric(
-                                              horizontal: 8,
+                                              horizontal: 4,
                                               vertical: 6,
                                             ),
                                             child: Text(
                                               '${_state.rate}x',
                                               style: const TextStyle(
                                                 color: Colors.white,
-                                                fontSize: 12,
+                                                fontSize: 11.5,
                                               ),
                                             ),
                                           ),
@@ -1798,6 +1839,7 @@ class _OvpPlayerSurfaceState extends State<OvpPlayerSurface> {
                                 ),
                               ),
                             ],
+                          ),
                           ),
                         ),
                       ],

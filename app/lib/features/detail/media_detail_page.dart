@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
@@ -164,6 +165,67 @@ class _MediaDetailPageState extends State<MediaDetailPage> {
     }
   }
 
+  Widget _buildAmbientBackdrop({
+    required BuildContext context,
+    required String? coverUrl,
+    required bool allowBlur,
+    required Widget child,
+  }) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return LuminousAuraBackdrop(
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          if (allowBlur && coverUrl != null && coverUrl.isNotEmpty)
+            Positioned.fill(
+              child: IgnorePointer(
+                child: RepaintBoundary(
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      Opacity(
+                        opacity: isDark ? 0.22 : 0.12,
+                        child: ImageFiltered(
+                          imageFilter: ImageFilter.blur(sigmaX: 42, sigmaY: 42),
+                          child: MediaPosterImage(
+                            url: coverUrl,
+                            title: '',
+                            fit: BoxFit.cover,
+                            cacheWidth: 320,
+                          ),
+                        ),
+                      ),
+                      DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            stops: const [0.0, 0.48, 1.0],
+                            colors: isDark
+                                ? const [
+                                    Color(0x800A0B0F),
+                                    Color(0xD40A0B0F),
+                                    Color(0xF20A0B0F),
+                                  ]
+                                : [
+                                    Colors.white.withAlpha(160),
+                                    Colors.white.withAlpha(210),
+                                    Colors.white.withAlpha(235),
+                                  ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          child,
+        ],
+      ),
+    );
+  }
+
   Future<void> _openMobileEpisodesSheet(
     List<Map> playlists,
     List<Map> streams,
@@ -171,10 +233,8 @@ class _MediaDetailPageState extends State<MediaDetailPage> {
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: const Color(0xFF151821),
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
+      showDragHandle: false,
+      backgroundColor: Colors.transparent,
       builder: (ctx) {
         var sheetPlId = _selectedPlaylistId ??
             (playlists.isNotEmpty ? playlists.first['id']?.toString() : null);
@@ -192,36 +252,59 @@ class _MediaDetailPageState extends State<MediaDetailPage> {
             final safePage =
                 totalPages == 0 ? 0 : page.clamp(0, totalPages - 1);
             final paged = eps.skip(safePage * 50).take(50).toList();
-            return SafeArea(
-              child: ConstrainedBox(
-                constraints: BoxConstraints(
-                  maxWidth: 680,
-                  maxHeight: MediaQuery.sizeOf(ctx).height * 0.72,
-                ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 14, 8, 8),
-                      child: Row(
-                        children: [
-                          Text(
-                            '选集与换线（${eps.length}）',
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 16,
-                              fontWeight: FontWeight.w700,
-                            ),
+            return LuminaGlassBox(
+              useBlur: true,
+              blurSigma: 24,
+              customBorderRadius: const BorderRadius.vertical(
+                top: Radius.circular(28),
+              ),
+              tintColor: const Color(0x88101626),
+              borderColor: Colors.white.withAlpha(58),
+              child: SafeArea(
+                top: false,
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxWidth: 680,
+                    maxHeight: MediaQuery.sizeOf(ctx).height * 0.72,
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const SizedBox(height: 10),
+                      Center(
+                        child: Container(
+                          width: 36,
+                          height: 4,
+                          decoration: BoxDecoration(
+                            color: Colors.white24,
+                            borderRadius: BorderRadius.circular(2),
                           ),
-                          const Spacer(),
-                          IconButton(
-                            onPressed: () => Navigator.pop(ctx),
-                            icon: const Icon(Icons.close, color: Colors.white70),
-                          ),
-                        ],
+                        ),
                       ),
-                    ),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 10, 8, 8),
+                        child: Row(
+                          children: [
+                            Text(
+                              '选集与换线（${eps.length}）',
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 16,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            const Spacer(),
+                            IconButton(
+                              onPressed: () => Navigator.pop(ctx),
+                              icon: const Icon(
+                                Icons.close,
+                                color: Colors.white70,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
                     if (streams.length > 1) ...[
                       const Padding(
                         padding: EdgeInsets.fromLTRB(16, 0, 16, 4),
@@ -348,6 +431,7 @@ class _MediaDetailPageState extends State<MediaDetailPage> {
                     ),
                   ],
                 ),
+              ),
               ),
             );
           },
@@ -1627,102 +1711,114 @@ class _MediaDetailPageState extends State<MediaDetailPage> {
       final maxStageH =
           (MediaQuery.sizeOf(context).height - 190).clamp(320.0, 600.0);
 
-      return Scaffold(
-        appBar: AppBar(
-          title: Text(title, overflow: TextOverflow.ellipsis),
-          actions: [
-            IconButton(
-              onPressed: _toggleFavorite,
-              icon: Icon(isFav ? Icons.favorite : Icons.favorite_border),
-              tooltip: isFav ? '取消收藏' : '收藏并追更',
-            ),
-            IconButton(
-              onPressed: _openSourceSwitcher,
-              icon: const Icon(Icons.swap_horiz),
-              tooltip: '跨来源换源',
-            ),
-            IconButton(
-              onPressed: () => showModalBottomSheet<void>(
-                context: context,
-                isScrollControlled: true,
-                builder: (_) => SizedBox(
-                  height: MediaQuery.sizeOf(context).height * 0.7,
-                  child: CommentsPanel(
-                    state: widget.state,
-                    pluginId: widget.pluginId,
-                    target: {
-                      'kind': 'media',
-                      'mediaId': widget.mediaId,
-                      'episodeId': _selectedEpisodeId,
-                    },
+      return _buildAmbientBackdrop(
+        context: context,
+        coverUrl: _coverAssets.urlFor(widget.mediaId),
+        allowBlur: true,
+        child: Scaffold(
+          backgroundColor: Colors.transparent,
+          appBar: AppBar(
+            backgroundColor: Colors.transparent,
+            title: Text(title, overflow: TextOverflow.ellipsis),
+            actions: [
+              IconButton(
+                onPressed: _toggleFavorite,
+                icon: Icon(isFav ? Icons.favorite : Icons.favorite_border),
+                tooltip: isFav ? '取消收藏' : '收藏并追更',
+              ),
+              IconButton(
+                onPressed: _openSourceSwitcher,
+                icon: const Icon(Icons.swap_horiz),
+                tooltip: '跨来源换源',
+              ),
+              IconButton(
+                onPressed: () => showModalBottomSheet<void>(
+                  context: context,
+                  isScrollControlled: true,
+                  builder: (_) => SizedBox(
+                    height: MediaQuery.sizeOf(context).height * 0.7,
+                    child: CommentsPanel(
+                      state: widget.state,
+                      pluginId: widget.pluginId,
+                      target: {
+                        'kind': 'media',
+                        'mediaId': widget.mediaId,
+                        'episodeId': _selectedEpisodeId,
+                      },
+                    ),
                   ),
                 ),
+                icon: const Icon(Icons.comment_outlined),
+                tooltip: '评论',
               ),
-              icon: const Icon(Icons.comment_outlined),
-              tooltip: '评论',
-            ),
-          ],
-        ),
-        body: _loading
-            ? const Center(child: CircularProgressIndicator())
-            : Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Expanded(
-                    child: ListView(
-                      padding: EdgeInsets.zero,
-                      children: [
-                        RepaintBoundary(
-                          child: ColoredBox(
-                            color: Colors.black,
-                            child: ConstrainedBox(
-                              constraints: BoxConstraints(maxHeight: maxStageH),
-                              child: Center(child: playerWidget),
-                            ),
-                          ),
-                        ),
-                        if (_error != null)
+            ],
+          ),
+          body: _loading
+              ? const Center(child: CircularProgressIndicator())
+              : Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(
+                      child: ListView(
+                        padding: EdgeInsets.zero,
+                        children: [
                           Padding(
-                            padding: const EdgeInsets.all(14),
-                            child: Row(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Expanded(
-                                  child: SelectableText(
-                                    _error!,
-                                    style: TextStyle(
-                                      color:
-                                          Theme.of(context).colorScheme.error,
-                                      fontSize: 12.5,
+                            padding: const EdgeInsets.fromLTRB(18, 4, 14, 0),
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(20),
+                              child: RepaintBoundary(
+                                child: ColoredBox(
+                                  color: Colors.black,
+                                  child: ConstrainedBox(
+                                    constraints: BoxConstraints(
+                                      maxHeight: maxStageH,
                                     ),
+                                    child: Center(child: playerWidget),
                                   ),
                                 ),
-                                TextButton(
-                                  onPressed: _detail == null
-                                      ? _loadDetail
-                                      : () {
-                                          _autoRefreshAttempts = 0;
-                                          _refreshPlayback(
-                                            preservePosition: true,
-                                          );
-                                        },
-                                  child: const Text('重试'),
-                                ),
-                              ],
+                              ),
                             ),
                           ),
-                        Padding(
-                          padding: const EdgeInsets.all(18),
-                          child: Container(
-                            width: double.infinity,
-                            padding: const EdgeInsets.all(16),
-                            decoration: BoxDecoration(
-                              color: c.surface1,
-                              borderRadius: BorderRadius.circular(c.cardRadius),
-                              border: Border.all(color: c.border, width: 0.8),
+                          if (_error != null)
+                            Padding(
+                              padding: const EdgeInsets.all(14),
+                              child: Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Expanded(
+                                    child: SelectableText(
+                                      _error!,
+                                      style: TextStyle(
+                                        color: Theme.of(context)
+                                            .colorScheme
+                                            .error,
+                                        fontSize: 12.5,
+                                      ),
+                                    ),
+                                  ),
+                                  TextButton(
+                                    onPressed: _detail == null
+                                        ? _loadDetail
+                                        : () {
+                                            _autoRefreshAttempts = 0;
+                                            _refreshPlayback(
+                                              preservePosition: true,
+                                            );
+                                          },
+                                    child: const Text('重试'),
+                                  ),
+                                ],
+                              ),
                             ),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(18, 16, 14, 24),
+                            child: LuminaGlassBox(
+                              useBlur: false,
+                              borderRadius: 20,
+                              padding: const EdgeInsets.all(18),
+                              shadows: ovpSoftShadow(context),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
                                   title,
@@ -1787,13 +1883,25 @@ class _MediaDetailPageState extends State<MediaDetailPage> {
                                   spacing: 10,
                                   runSpacing: 8,
                                   children: [
-                                    FilledButton.tonalIcon(
+                                    FilledButton.icon(
+                                      style: FilledButton.styleFrom(
+                                        backgroundColor: Theme.of(context)
+                                                    .brightness ==
+                                                Brightness.dark
+                                            ? Colors.white
+                                            : c.textPrimary,
+                                        foregroundColor: Theme.of(context)
+                                                    .brightness ==
+                                                Brightness.dark
+                                            ? Colors.black87
+                                            : Colors.white,
+                                      ),
                                       onPressed: () => _setDisplayMode(
                                         _PlayerDisplayMode.landscapeFull,
                                       ),
                                       icon: const Icon(
-                                        Icons.fullscreen_rounded,
-                                        size: 18,
+                                        Icons.play_arrow_rounded,
+                                        size: 20,
                                       ),
                                       label: const Text('全屏播放'),
                                     ),
@@ -1851,15 +1959,17 @@ class _MediaDetailPageState extends State<MediaDetailPage> {
                       ],
                     ),
                   ),
-                  VerticalDivider(width: 1, thickness: 1, color: c.border),
                   RepaintBoundary(
-                    child: SizedBox(
-                    width: 340,
-                    child: ColoredBox(
-                      color: c.surface1,
-                      child: ListView(
-                        padding: const EdgeInsets.all(16),
-                        children: [
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(0, 4, 14, 14),
+                      child: LuminaGlassBox(
+                        useBlur: false,
+                        borderRadius: 22,
+                        width: 348,
+                        shadows: ovpSoftShadow(context),
+                        child: ListView(
+                          padding: const EdgeInsets.all(16),
+                          children: [
                           if (playlists.isNotEmpty) ...[
                             LuminousSectionHeader(
                               title: '播放线路',
@@ -1961,7 +2071,7 @@ class _MediaDetailPageState extends State<MediaDetailPage> {
                                     final label =
                                         '${ep['label'] ?? ep['title'] ?? "第${(ep['index'] as num? ?? (safePage * 50 + i)) + 1}集"}';
                                     return InkWell(
-                                      borderRadius: BorderRadius.circular(8),
+                                      borderRadius: BorderRadius.circular(12),
                                       onTap: () {
                                         setState(
                                           () => _selectedEpisodeId = eid,
@@ -1982,13 +2092,14 @@ class _MediaDetailPageState extends State<MediaDetailPage> {
                                         decoration: BoxDecoration(
                                           color: active
                                               ? c.accentTint
-                                              : c.surface2,
+                                              : c.glassFill,
                                           borderRadius:
-                                              BorderRadius.circular(8),
+                                              BorderRadius.circular(12),
                                           border: Border.all(
-                                            color:
-                                                active ? c.accent : c.border,
-                                            width: active ? 1.1 : 0.7,
+                                            color: active
+                                                ? c.accent
+                                                : c.glassBorder,
+                                            width: active ? 1.15 : 0.8,
                                           ),
                                         ),
                                         child: Text(
@@ -2021,50 +2132,68 @@ class _MediaDetailPageState extends State<MediaDetailPage> {
                   ),
                 ],
               ),
+      ),
       );
     }
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(title, overflow: TextOverflow.ellipsis),
-        actions: [
-          IconButton(
-            onPressed: _toggleFavorite,
-            icon: Icon(isFav ? Icons.favorite : Icons.favorite_border),
-            tooltip: isFav ? '取消收藏' : '收藏并追更',
-          ),
-          IconButton(
-            onPressed: _openSourceSwitcher,
-            icon: const Icon(Icons.swap_horiz),
-            tooltip: '跨来源换源',
-          ),
-          IconButton(
-            onPressed: () => showModalBottomSheet<void>(
-              context: context,
-              isScrollControlled: true,
-              builder: (_) => SizedBox(
-                height: MediaQuery.sizeOf(context).height * 0.7,
-                child: CommentsPanel(
-                  state: widget.state,
-                  pluginId: widget.pluginId,
-                  target: {
-                    'kind': 'media',
-                    'mediaId': widget.mediaId,
-                    'episodeId': _selectedEpisodeId,
-                  },
+    return _buildAmbientBackdrop(
+      context: context,
+      coverUrl: _coverAssets.urlFor(widget.mediaId),
+      allowBlur: true,
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        appBar: AppBar(
+          backgroundColor: Colors.transparent,
+          title: Text(title, overflow: TextOverflow.ellipsis),
+          actions: [
+            IconButton(
+              onPressed: _toggleFavorite,
+              icon: Icon(isFav ? Icons.favorite : Icons.favorite_border),
+              tooltip: isFav ? '取消收藏' : '收藏并追更',
+            ),
+            IconButton(
+              onPressed: _openSourceSwitcher,
+              icon: const Icon(Icons.swap_horiz),
+              tooltip: '跨来源换源',
+            ),
+            IconButton(
+              onPressed: () => showModalBottomSheet<void>(
+                context: context,
+                isScrollControlled: true,
+                builder: (_) => SizedBox(
+                  height: MediaQuery.sizeOf(context).height * 0.7,
+                  child: CommentsPanel(
+                    state: widget.state,
+                    pluginId: widget.pluginId,
+                    target: {
+                      'kind': 'media',
+                      'mediaId': widget.mediaId,
+                      'episodeId': _selectedEpisodeId,
+                    },
+                  ),
                 ),
               ),
+              icon: const Icon(Icons.comment_outlined),
+              tooltip: '评论',
             ),
-            icon: const Icon(Icons.comment_outlined),
-            tooltip: '评论',
-          ),
-        ],
-      ),
-      body: _loading
+          ],
+        ),
+        body: _loading
           ? const Center(child: CircularProgressIndicator())
           : ListView(
+              padding: EdgeInsets.zero,
               children: [
-                playerWidget,
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    border: Border(
+                      bottom: BorderSide(
+                        color: Colors.white.withAlpha(16),
+                        width: 0.6,
+                      ),
+                    ),
+                  ),
+                  child: playerWidget,
+                ),
                 if (_error != null)
                   Padding(
                     padding: const EdgeInsets.all(12),
@@ -2093,10 +2222,12 @@ class _MediaDetailPageState extends State<MediaDetailPage> {
                     ),
                   ),
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(14, 14, 14, 28),
+                  padding: const EdgeInsets.fromLTRB(18, 16, 18, 28),
                   child: Builder(
                     builder: (context) {
                       final c = OvpColors.of(context);
+                      final isDark =
+                          Theme.of(context).brightness == Brightness.dark;
                       final tags = ((_detail?['tags'] as List?) ?? const [])
                           .map((e) => '$e')
                           .where((s) => s.trim().isNotEmpty)
@@ -2114,334 +2245,228 @@ class _MediaDetailPageState extends State<MediaDetailPage> {
                       final watchedMap =
                           (histEntry?['episodes'] as Map?) ?? const {};
 
+                      Widget cinemaAction({
+                        required IconData icon,
+                        required String label,
+                        required VoidCallback onTap,
+                        bool active = false,
+                        bool autofocus = false,
+                      }) {
+                        return Expanded(
+                          child: OvpFocusable(
+                            autofocus: autofocus,
+                            borderRadius: 12,
+                            focusScale: 1.04,
+                            onSelect: onTap,
+                            child: InkWell(
+                              onTap: onTap,
+                              borderRadius: BorderRadius.circular(12),
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 6,
+                                  horizontal: 2,
+                                ),
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Container(
+                                      width: 42,
+                                      height: 42,
+                                      decoration: BoxDecoration(
+                                        color: active
+                                            ? c.accentTint
+                                            : c.surface2,
+                                        shape: BoxShape.circle,
+                                        border: Border.all(
+                                          color: active
+                                              ? c.accent.withAlpha(110)
+                                              : c.border,
+                                          width: 0.7,
+                                        ),
+                                      ),
+                                      child: Icon(
+                                        icon,
+                                        size: 19,
+                                        color: active
+                                            ? c.accent
+                                            : c.textPrimary,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 6),
+                                    Text(
+                                      label,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      textAlign: TextAlign.center,
+                                      style: TextStyle(
+                                        fontSize: 11.5,
+                                        fontWeight: active
+                                            ? FontWeight.w600
+                                            : FontWeight.w500,
+                                        color: active
+                                            ? c.accent
+                                            : c.textMuted,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        );
+                      }
+
                       return Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          // Metadata Card
-                          Container(
-                            width: double.infinity,
-                            padding: const EdgeInsets.all(14),
-                            decoration: BoxDecoration(
-                              color: c.surface1,
-                              borderRadius: BorderRadius.circular(c.cardRadius),
-                              border: Border.all(color: c.border, width: 0.8),
+                          // Borderless Editorial Movie Dossier
+                          Text(
+                            title,
+                            style: TextStyle(
+                              fontSize: 24,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: -0.5,
+                              height: 1.2,
+                              color: c.textPrimary,
                             ),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
+                          ),
+                          if (metaParts.isNotEmpty) ...[
+                            const SizedBox(height: 6),
+                            Text(
+                              metaParts.join(' · '),
+                              style: TextStyle(
+                                fontSize: 12.5,
+                                color: c.textMuted,
+                              ),
+                            ),
+                          ],
+                          if (tags.isNotEmpty) ...[
+                            const SizedBox(height: 10),
+                            Wrap(
+                              spacing: 6,
+                              runSpacing: 6,
                               children: [
-                                Text(
-                                  title,
-                                  style: TextStyle(
-                                    fontSize: 19,
-                                    fontWeight: FontWeight.w700,
-                                    letterSpacing: -0.3,
-                                    color: c.textPrimary,
+                                for (final tag in tags.take(8))
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 8,
+                                      vertical: 3,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: (isDark
+                                              ? Colors.white
+                                              : Colors.black)
+                                          .withAlpha(isDark ? 14 : 10),
+                                      borderRadius: BorderRadius.circular(6),
+                                    ),
+                                    child: Text(
+                                      tag,
+                                      style: TextStyle(
+                                        fontSize: 11,
+                                        color: c.textMuted,
+                                      ),
+                                    ),
                                   ),
+                              ],
+                            ),
+                          ],
+                          const SizedBox(height: 16),
+                          // Heroic Full-Width Pure White CTA
+                          SizedBox(
+                            width: double.infinity,
+                            height: 46,
+                            child: FilledButton.icon(
+                              style: FilledButton.styleFrom(
+                                backgroundColor: isDark
+                                    ? Colors.white
+                                    : c.textPrimary,
+                                foregroundColor: isDark
+                                    ? Colors.black87
+                                    : Colors.white,
+                                shape: const StadiumBorder(),
+                                textStyle: const TextStyle(
+                                  fontSize: 14.5,
+                                  fontWeight: FontWeight.w700,
                                 ),
-                                if (metaParts.isNotEmpty) ...[
-                                  const SizedBox(height: 6),
-                                  Text(
-                                    metaParts.join(' · '),
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      color: c.textMuted,
+                              ),
+                              onPressed: () => _setDisplayMode(
+                                _PlayerDisplayMode.landscapeFull,
+                              ),
+                              icon: const Icon(
+                                Icons.play_arrow_rounded,
+                                size: 22,
+                              ),
+                              label: Text(
+                                widget.state.isTvMode ? '全屏播放' : '横屏全屏',
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 14),
+                          // Minimalist 4-Action Cinema Icon Row
+                          OvpFocusRegion(
+                            memoryKey: 'ovp/detail/actions',
+                            debugLabel: 'detail-actions',
+                            child: Row(
+                              children: [
+                                if (!widget.state.isTvMode)
+                                  cinemaAction(
+                                    icon: Icons.stay_current_portrait_rounded,
+                                    label: '竖屏播放',
+                                    onTap: () => _setDisplayMode(
+                                      _PlayerDisplayMode.portraitFull,
                                     ),
                                   ),
-                                ],
-                                if (tags.isNotEmpty) ...[
-                                  const SizedBox(height: 10),
-                                  Wrap(
-                                    spacing: 6,
-                                    runSpacing: 6,
-                                    children: [
-                                      for (final tag in tags.take(8))
-                                        Container(
-                                          padding: const EdgeInsets.symmetric(
-                                            horizontal: 8,
-                                            vertical: 3,
-                                          ),
-                                          decoration: BoxDecoration(
-                                            color: c.surface2,
-                                            borderRadius:
-                                                BorderRadius.circular(6),
-                                          ),
-                                          child: Text(
-                                            tag,
-                                            style: TextStyle(
-                                              fontSize: 11,
-                                              color: c.textMuted,
-                                            ),
-                                          ),
-                                        ),
-                                    ],
-                                  ),
-                                ],
-                                if (_detail?['description'] != null) ...[
-                                  const SizedBox(height: 10),
-                                  Text(
-                                    '${_detail!['description']}',
-                                    style: TextStyle(
-                                      fontSize: 13,
-                                      height: 1.5,
-                                      color: c.textMuted,
+                                cinemaAction(
+                                  icon: isFav
+                                      ? Icons.favorite
+                                      : Icons.favorite_border,
+                                  label: isFav ? '已收藏' : '收藏',
+                                  active: isFav,
+                                  onTap: _toggleFavorite,
+                                ),
+                                cinemaAction(
+                                  icon: Icons.swap_horiz,
+                                  label: '跨源换源',
+                                  onTap: _openSourceSwitcher,
+                                ),
+                                cinemaAction(
+                                  icon: Icons.comment_outlined,
+                                  label: '评论',
+                                  onTap: () => showModalBottomSheet<void>(
+                                    context: context,
+                                    isScrollControlled: true,
+                                    builder: (_) => SizedBox(
+                                      height:
+                                          MediaQuery.sizeOf(context).height *
+                                              0.7,
+                                      child: CommentsPanel(
+                                        state: widget.state,
+                                        pluginId: widget.pluginId,
+                                        target: {
+                                          'kind': 'media',
+                                          'mediaId': widget.mediaId,
+                                          'episodeId': _selectedEpisodeId,
+                                        },
+                                      ),
                                     ),
-                                  ),
-                                ],
-                                if (!widget.state.isTvMode) ...[
-                                  const SizedBox(height: 12),
-                                  Wrap(
-                                    spacing: 8,
-                                    runSpacing: 8,
-                                    children: [
-                                      FilledButton.tonalIcon(
-                                        onPressed: () => _setDisplayMode(
-                                          _PlayerDisplayMode.portraitFull,
-                                        ),
-                                        icon: const Icon(
-                                          Icons.stay_current_portrait_rounded,
-                                          size: 17,
-                                        ),
-                                        label: const Text('竖屏播放'),
-                                      ),
-                                      FilledButton.tonalIcon(
-                                        onPressed: () => _setDisplayMode(
-                                          _PlayerDisplayMode.landscapeFull,
-                                        ),
-                                        icon: const Icon(
-                                          Icons.fullscreen_rounded,
-                                          size: 18,
-                                        ),
-                                        label: const Text('横屏全屏'),
-                                      ),
-                                    ],
-                                  ),
-                                ],
-                                const SizedBox(height: 14),
-                                // Quick Action Pill Row
-                                OvpFocusRegion(
-                                  memoryKey: 'ovp/detail/actions',
-                                  debugLabel: 'detail-actions',
-                                  child: Row(
-                                    children: [
-                                      if (widget.state.isTvMode) ...[
-                                        Expanded(
-                                          child: OvpFocusable(
-                                            autofocus: true,
-                                            borderRadius: 12,
-                                            focusScale: 1.03,
-                                            onSelect: () => _setFullscreen(true),
-                                            child: Container(
-                                              padding:
-                                                  const EdgeInsets.symmetric(
-                                                horizontal: 8,
-                                                vertical: 9,
-                                              ),
-                                              decoration: BoxDecoration(
-                                                color: c.accent,
-                                                borderRadius:
-                                                    BorderRadius.circular(12),
-                                              ),
-                                              child: Row(
-                                                mainAxisAlignment:
-                                                    MainAxisAlignment.center,
-                                                children: [
-                                                  Icon(
-                                                    Icons.fullscreen,
-                                                    size: 16,
-                                                    color: c.onAccent,
-                                                  ),
-                                                  const SizedBox(width: 5),
-                                                  Flexible(
-                                                    child: Text(
-                                                      '全屏播放',
-                                                      maxLines: 1,
-                                                      overflow:
-                                                          TextOverflow.ellipsis,
-                                                      style: TextStyle(
-                                                        fontSize: 12.5,
-                                                        fontWeight:
-                                                            FontWeight.w700,
-                                                        color: c.onAccent,
-                                                      ),
-                                                    ),
-                                                  ),
-                                                ],
-                                              ),
-                                            ),
-                                          ),
-                                        ),
-                                        const SizedBox(width: 8),
-                                      ],
-                                      Expanded(
-                                        child: OvpFocusable(
-                                          borderRadius: 12,
-                                          focusScale: 1.03,
-                                          onSelect: _toggleFavorite,
-                                          child: Container(
-                                            padding: const EdgeInsets.symmetric(
-                                              horizontal: 8,
-                                              vertical: 9,
-                                            ),
-                                            decoration: BoxDecoration(
-                                              color: isFav
-                                                  ? c.accentTint
-                                                  : c.surface2,
-                                              borderRadius:
-                                                  BorderRadius.circular(12),
-                                            ),
-                                            child: Row(
-                                              mainAxisAlignment:
-                                                  MainAxisAlignment.center,
-                                              children: [
-                                                Icon(
-                                                  isFav
-                                                      ? Icons.favorite
-                                                      : Icons.favorite_border,
-                                                  size: 16,
-                                                  color: isFav
-                                                      ? c.accent
-                                                      : c.textPrimary,
-                                                ),
-                                                const SizedBox(width: 5),
-                                                Flexible(
-                                                  child: Text(
-                                                    isFav ? '已收藏' : '收藏',
-                                                    maxLines: 1,
-                                                    overflow:
-                                                        TextOverflow.ellipsis,
-                                                    style: TextStyle(
-                                                      fontSize: 12.5,
-                                                      fontWeight:
-                                                          FontWeight.w600,
-                                                      color: isFav
-                                                          ? c.accent
-                                                          : c.textPrimary,
-                                                    ),
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                      const SizedBox(width: 8),
-                                      Expanded(
-                                        child: OvpFocusable(
-                                          borderRadius: 12,
-                                          focusScale: 1.03,
-                                          onSelect: _openSourceSwitcher,
-                                          child: Container(
-                                            padding: const EdgeInsets.symmetric(
-                                              horizontal: 8,
-                                              vertical: 9,
-                                            ),
-                                            decoration: BoxDecoration(
-                                              color: c.surface2,
-                                              borderRadius:
-                                                  BorderRadius.circular(12),
-                                            ),
-                                            child: Row(
-                                              mainAxisAlignment:
-                                                  MainAxisAlignment.center,
-                                              children: [
-                                                Icon(
-                                                  Icons.swap_horiz,
-                                                  size: 16,
-                                                  color: c.textPrimary,
-                                                ),
-                                                const SizedBox(width: 5),
-                                                Flexible(
-                                                  child: Text(
-                                                    '跨源换源',
-                                                    maxLines: 1,
-                                                    overflow:
-                                                        TextOverflow.ellipsis,
-                                                    style: TextStyle(
-                                                      fontSize: 12.5,
-                                                      fontWeight:
-                                                          FontWeight.w600,
-                                                      color: c.textPrimary,
-                                                    ),
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                      const SizedBox(width: 8),
-                                      Expanded(
-                                        child: OvpFocusable(
-                                          borderRadius: 12,
-                                          focusScale: 1.03,
-                                          onSelect: () =>
-                                              showModalBottomSheet<void>(
-                                            context: context,
-                                            isScrollControlled: true,
-                                            builder: (_) => SizedBox(
-                                              height:
-                                                  MediaQuery.sizeOf(context)
-                                                          .height *
-                                                      0.7,
-                                              child: CommentsPanel(
-                                                state: widget.state,
-                                                pluginId: widget.pluginId,
-                                                target: {
-                                                  'kind': 'media',
-                                                  'mediaId': widget.mediaId,
-                                                  'episodeId':
-                                                      _selectedEpisodeId,
-                                                },
-                                              ),
-                                            ),
-                                          ),
-                                          child: Container(
-                                            padding: const EdgeInsets.symmetric(
-                                              horizontal: 8,
-                                              vertical: 9,
-                                            ),
-                                            decoration: BoxDecoration(
-                                              color: c.surface2,
-                                              borderRadius:
-                                                  BorderRadius.circular(12),
-                                            ),
-                                            child: Row(
-                                              mainAxisAlignment:
-                                                  MainAxisAlignment.center,
-                                              children: [
-                                                Icon(
-                                                  Icons.comment_outlined,
-                                                  size: 16,
-                                                  color: c.textPrimary,
-                                                ),
-                                                const SizedBox(width: 5),
-                                                Flexible(
-                                                  child: Text(
-                                                    '评论',
-                                                    maxLines: 1,
-                                                    overflow:
-                                                        TextOverflow.ellipsis,
-                                                    style: TextStyle(
-                                                      fontSize: 12.5,
-                                                      fontWeight:
-                                                          FontWeight.w600,
-                                                      color: c.textPrimary,
-                                                    ),
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                    ],
                                   ),
                                 ),
                               ],
                             ),
                           ),
-                          if (streams.length > 1) ...[
+                          if (_detail?['description'] != null) ...[
                             const SizedBox(height: 14),
+                            Text(
+                              '${_detail!['description']}',
+                              style: TextStyle(
+                                fontSize: 13.5,
+                                height: 1.6,
+                                color: c.textMuted,
+                              ),
+                            ),
+                          ],
+                          if (streams.length > 1) ...[
+                            const SizedBox(height: 16),
                             Text(
                               '候选流',
                               style: TextStyle(
@@ -2472,19 +2497,11 @@ class _MediaDetailPageState extends State<MediaDetailPage> {
                               ],
                             ),
                           ],
-                          const SizedBox(height: 14),
-                          // Episode Card
-                          Container(
-                            width: double.infinity,
-                            padding: const EdgeInsets.all(14),
-                            decoration: BoxDecoration(
-                              color: c.surface1,
-                              borderRadius: BorderRadius.circular(c.cardRadius),
-                              border: Border.all(color: c.border, width: 0.8),
-                            ),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
+                          const Divider(height: 32),
+                          // Borderless Cinema Episodes Section
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
                                 if (playlists.length > 1) ...[
                                   Wrap(
                                     spacing: 8,
@@ -2558,16 +2575,18 @@ class _MediaDetailPageState extends State<MediaDetailPage> {
                                                 ),
                                                 decoration: BoxDecoration(
                                                   color: active
-                                                      ? c.accentTint
-                                                      : c.surface2,
+                                                      ? (isDark
+                                                            ? Colors.white
+                                                            : c.textPrimary)
+                                                      : c.surface1,
                                                   borderRadius:
-                                                      BorderRadius.circular(8),
-                                                  border: Border.all(
-                                                    color: active
-                                                        ? c.accent
-                                                        : c.border,
-                                                    width: active ? 1.1 : 0.7,
-                                                  ),
+                                                      BorderRadius.circular(10),
+                                                  border: active
+                                                      ? null
+                                                      : Border.all(
+                                                          color: c.border,
+                                                          width: 0.6,
+                                                        ),
                                                 ),
                                                 child: Text(
                                                   label,
@@ -2581,7 +2600,9 @@ class _MediaDetailPageState extends State<MediaDetailPage> {
                                                         ? FontWeight.w700
                                                         : FontWeight.w500,
                                                     color: active
-                                                        ? c.accent
+                                                        ? (isDark
+                                                              ? Colors.black87
+                                                              : Colors.white)
                                                         : (watched
                                                               ? c.textDim
                                                               : c.textPrimary),
@@ -2596,7 +2617,6 @@ class _MediaDetailPageState extends State<MediaDetailPage> {
                                 ),
                               ],
                             ),
-                          ),
                         ],
                       );
                     },
@@ -2604,6 +2624,7 @@ class _MediaDetailPageState extends State<MediaDetailPage> {
                 ),
               ],
             ),
+      ),
     );
   }
 }
