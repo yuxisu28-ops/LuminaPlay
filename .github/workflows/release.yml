@@ -303,20 +303,16 @@ jobs:
           tag_name: ${{ steps.ver.outputs.tag }}
           name: LuminaPlay ${{ steps.ver.outputs.tag }}
           files: release-assets/*
-          generate_release_notes: true
+          generate_release_notes: false
           body: |
-            ## 下载哪个 / 怎么安装
+            ## 下载与安装
 
-            | 平台 | 文件 | 说明 |
+            | 平台 | 文件 | 安装方式 |
             | --- | --- | --- |
-            | **Windows (x64)** | `LuminaPlay-${{ steps.ver.outputs.version }}-windows-x64.zip` | 完整解压后双击 `LuminaPlay.exe` 运行（如缺运行库请安装 VC++ 2015–2022 Redistributable x64） |
-            | **macOS (Universal)** | `LuminaPlay-${{ steps.ver.outputs.version }}-macos-universal.dmg` | Intel + Apple Silicon 通用，拖入「应用程序」打开（未公证首次打开需在隐私与安全性中放行） |
+            | **Windows (x64)** | `LuminaPlay-${{ steps.ver.outputs.version }}-windows-x64.zip` | 解压后运行 `LuminaPlay.exe` |
+            | **macOS (Universal)** | `LuminaPlay-${{ steps.ver.outputs.version }}-macos-universal.dmg` | 拖入「应用程序」打开（首次需在隐私与安全性放行） |
             | **Android / TV (arm64)** | `LuminaPlay-${{ steps.ver.outputs.version }}-android-arm64-v8a.apk` | 主流手机、平板与较新电视盒子推荐 |
-            | **Android / TV (arm32)** | `LuminaPlay-${{ steps.ver.outputs.version }}-android-armeabi-v7a.apk` | 兼容较老的 32 位安卓设备/旧电视 |
+            | **Android / TV (arm32)** | `LuminaPlay-${{ steps.ver.outputs.version }}-android-armeabi-v7a.apk` | 旧款 32 位安卓设备 / 老电视 |
             | **Android (x86_64)** | `LuminaPlay-${{ steps.ver.outputs.version }}-android-x86_64.apk` | x86_64 模拟器或设备 |
-            | **iOS (15+)** | `LuminaPlay-${{ steps.ver.outputs.version }}-ios-unsigned.ipa` | 未签名生产包，需使用 TrollStore（巨魔）或 AltStore / SideStore 自签安装 |
-            | **HarmonyOS NEXT (arm64)** | `LuminaPlay-${{ steps.ver.outputs.version }}-ohos-arm64-unsigned.hap` | 未签名包，需通过 DevEco Studio 自签后安装到鸿蒙 5 / NEXT 设备 |
-
-            > 校验文件完整性可对照 `SHA256SUMS.txt`。
-            >
-            > 本应用不内置内容源，不分发第三方插件，采用 **PolyForm Noncommercial 1.0.0** 许可证，严禁任何商业用途。
+            | **iOS (15+)** | `LuminaPlay-${{ steps.ver.outputs.version }}-ios-unsigned.ipa` | 未签名包，使用 TrollStore / AltStore / SideStore 安装 |
+            | **HarmonyOS NEXT (arm64)** | `LuminaPlay-${{ steps.ver.outputs.version }}-ohos-arm64-unsigned.hap` | 未签名包，通过 DevEco Studio 自签安装 |
