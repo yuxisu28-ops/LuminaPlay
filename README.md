@@ -4,7 +4,7 @@
 ![License](https://img.shields.io/badge/License-PolyForm%20Noncommercial%201.0.0-orange)
 ![Platforms](https://img.shields.io/badge/%E5%B9%B3%E5%8F%B0-Windows%20%7C%20macOS%20%7C%20Android%20%7C%20Android%20TV%20%7C%20iOS%20%7C%20OHOS-0067c0)
 
-**基于 Flutter 与自研 Rust 内核的跨平台插件化通用媒体播放器实践项目。**
+**参照原项目设计，基于 Flutter 与适配 Flutter 的 Rust 引擎改写的跨平台插件化通用媒体播放器实践项目。**
 
 ## 下载与安装
 
@@ -23,8 +23,8 @@
 
 ## 灵感来源与致谢
 
-- **独立实现**：LuminaPlay 是基于 Flutter 与自研 Rust 内核从零独立编写（Clean-Room）的跨平台客户端，**不包含其他项目的源码**。
-- **致谢与兼容**：本项目的插件化架构思路与部分交互体验受到开源项目 [Minireel/HGhub](https://github.com/Minireel/HGhub) 的启发，并兼容同类单文件 JS 插件接口生态，在此向原作者及社区贡献者致谢。
+- **项目改写**：LuminaPlay 参照开源项目 [Minireel/HGhub](https://github.com/Minireel/HGhub) 的架构思路与插件规范，改写为基于 Flutter 与适配 Flutter 的 Rust 引擎的跨平台客户端，**不包含原项目源码**。
+- **致谢与兼容**：本项目兼容同类单文件 JS 插件接口生态，在此向原项目作者及社区贡献者致谢。
 - **独立关系**：本项目独立维护，与 HGhub 原项目及各类社区编译版无官方隶属或背书关系；使用本客户端遇到的问题请直接在本仓库反馈，**请勿向原项目提交 Issue**。
 
 ## 维护范围与社区反馈
