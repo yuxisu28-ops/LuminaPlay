@@ -45,7 +45,7 @@ cd app && fvm flutter build apk --release --split-per-abi --target-platform andr
 ### 3.1 环境准备
 - 安装 **DevEco Studio**（内置 OpenHarmony SDK、`ohpm`、`hvigor`、`node`、`hdc`）。
 - 克隆 [CPF-Flutter/flutter_flutter](https://gitcode.com/CPF-Flutter/flutter_flutter) 到 FVM 缓存目录 `~/.fvm/versions/custom_ohos`（或 `~/fvm/versions/custom_ohos`，默认分支 `oh-3.41.9-release` / Dart `3.11.5`）。
-- `shared_preferences` 与 `path_provider`（含 transitive `*_ohos` 子包）已在 `app/pubspec.yaml` 中统一固定至 `https://gitcode.com/CPF-Flutter/flutter_packages.git`。
+- `shared_preferences` 与 `path_provider`（含 transitive `*_ohos` 子包）的鸿蒙 Git 覆盖已隔离在 `app/pubspec_overrides.ohos.yaml`（统一固定至 `https://gitcode.com/CPF-Flutter/flutter_packages.git`），避免影响 Windows / macOS / iOS / Android CI 拉取 `pub.dev` 依赖。
 
 ### 3.2 编译 Rust FFI 动态库
 ```bash
@@ -60,6 +60,7 @@ rustup target add aarch64-unknown-linux-ohos
 2. 执行构建：
 ```bash
 cd app
+cp pubspec_overrides.ohos.yaml pubspec_overrides.yaml
 fvm spawn custom_ohos pub get
 fvm spawn custom_ohos analyze
 fvm spawn custom_ohos build hap --release

@@ -114,7 +114,7 @@ flutter build windows --release
 rustup target add aarch64-unknown-linux-ohos
 ./scripts/build-ohos-rust.sh --release
 # 在 DevEco Studio 打开 app/ohos，配置「文件 → 项目结构 → Signing Configs → 自动生成签名」后执行：
-cd app && fvm spawn custom_ohos pub get && fvm spawn custom_ohos build hap --release
+cd app && cp pubspec_overrides.ohos.yaml pubspec_overrides.yaml && fvm spawn custom_ohos pub get && fvm spawn custom_ohos build hap --release
 ```
 
 相关文档：

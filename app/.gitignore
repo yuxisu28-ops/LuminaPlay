@@ -49,3 +49,6 @@ app.*.map.json
 
 # FVM Version Cache
 .fvm/
+
+# Local HarmonyOS plugin overrides
+pubspec_overrides.yaml
